@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Folio Studio Pro HD — Numeración, Firma y Sello Vectorial PDF</title>
+  <title>DRK Studio — Vector PDF Engine</title>
 
   <!-- Tipografías Editoriales y Técnicas -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -161,6 +161,50 @@
       100% { transform: translate(-3%, 3%) scale(0.96); }
     }
 
+    /* Logo Cuadrado de Triángulos Superpuestos Animados (DRK Studio) */
+    .animated-brand-logo {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #064e3b, #1e293b, #311042, #0f172a);
+      background-size: 320% 320%;
+      animation: logoPrismShift 7s ease infinite;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+
+    @keyframes logoPrismShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .tri-layer-1 {
+      transform-origin: 18px 19px;
+      animation: triFloatOne 4.5s ease-in-out infinite alternate;
+    }
+
+    .tri-layer-2 {
+      transform-origin: 18px 19px;
+      animation: triFloatTwo 4.5s ease-in-out infinite alternate;
+    }
+
+    .tri-layer-3 {
+      transform-origin: 18px 19px;
+      animation: triFloatThree 3.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes triFloatOne {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(-1.2px, -1px) scale(1.03); }
+    }
+
+    @keyframes triFloatTwo {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(1.4px, 1px) scale(0.98); }
+    }
+
+    @keyframes triFloatThree {
+      0% { transform: translate(0px, 0.5px) scale(0.96); }
+      100% { transform: translate(0px, -1.2px) scale(1.05); }
+    }
+
     .glass-sidebar {
       background: var(--glass-surface);
       backdrop-filter: blur(18px);
@@ -265,81 +309,135 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- BARRA SUPERIOR (HEADER)                                               -->
+  <!-- CABECERA CORPORATIVA MINIMALISTA (DRK STUDIO)                         -->
   <!-- ===================================================================== -->
-  <header class="relative z-20 px-3 sm:px-5 py-2.5 glass-sidebar border-b flex items-center justify-between gap-2 flex-wrap">
-    <!-- Izquierda: Toggle Panel + Marca -->
+  <header class="relative z-20 glass-sidebar border-b px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+    <!-- Izquierda: Botón Panel + Cápsula Cuadrada Uniforme (Logo + Avatar + Guardar) -->
     <div class="flex items-center gap-2.5">
       <button
         type="button"
         id="btnToggleSidebar"
-        title="Mostrar u ocultar panel lateral de edición"
+        title="Ocultar o desplegar panel de edición"
         class="btn-luminous px-2.5 py-2 rounded-xl glass-card text-xs font-bold flex items-center gap-1.5"
       >
         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
         </svg>
-        <span class="hidden sm:inline">Panel</span>
+        <span class="hidden md:inline">Panel</span>
       </button>
 
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-400 to-sky-500 flex items-center justify-center text-slate-950 font-black text-sm shadow-lg">
-          HD
+      <!-- Cápsula Premium: Logo Cuadrado Triángulos + Avatar Cuadrado + Icono Guardar -->
+      <div class="flex items-center gap-2 p-1 rounded-2xl glass-card">
+        <!-- Logo Vectorial Cuadrado de Triángulos Superpuestos (DRK Studio) -->
+        <div
+          title="DRK Studio"
+          class="animated-brand-logo w-9 h-9 rounded-xl p-1.5 flex items-center justify-center shrink-0 relative overflow-hidden cursor-default"
+        >
+          <svg class="w-full h-full" viewBox="0 0 36 36" fill="none">
+            <defs>
+              <linearGradient id="drkTriGradA" x1="4" y1="6" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#34d399" />
+                <stop offset="50%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#818cf8" />
+              </linearGradient>
+              <linearGradient id="drkTriGradB" x1="32" y1="6" x2="4" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f472b6" />
+                <stop offset="50%" stop-color="#fbbf24" />
+                <stop offset="100%" stop-color="#2dd4bf" />
+              </linearGradient>
+              <linearGradient id="drkTriGradC" x1="18" y1="9" x2="18" y2="29" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#6ee7b7" stop-opacity="0.7" />
+              </linearGradient>
+            </defs>
+
+            <!-- Triángulo Base -->
+            <polygon
+              class="tri-layer-1"
+              points="16.5,6.5 29.5,27.5 4.5,27.5"
+              fill="url(#drkTriGradA)"
+              fill-opacity="0.28"
+              stroke="url(#drkTriGradA)"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+
+            <!-- Triángulo Superpuesto Desplazado -->
+            <polygon
+              class="tri-layer-2"
+              points="20.5,8.5 31.5,28.5 8.5,28.5"
+              fill="url(#drkTriGradB)"
+              fill-opacity="0.32"
+              stroke="url(#drkTriGradB)"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+
+            <!-- Triángulo Núcleo de Intersección -->
+            <polygon
+              class="tri-layer-3"
+              points="18.2,13.5 25.5,26.5 11,26.5"
+              fill="url(#drkTriGradC)"
+              fill-opacity="0.45"
+              stroke="#ffffff"
+              stroke-width="1.3"
+              stroke-linejoin="round"
+            />
+          </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Folio Studio Pro</h1>
-            <span class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono font-bold">
-              VECTOR HD
-            </span>
-          </div>
-          <p class="text-[11px] opacity-75 hidden sm:block">Foliado Correlativo/Regresivo, Firma y Sello sin pérdida de nitidez</p>
-        </div>
-      </div>
-    </div>
 
-    <!-- Derecha: Perfil/Cuenta + Temas + Acciones PDF -->
-    <div class="flex items-center gap-2 flex-wrap">
-
-      <!-- Selector Rápido de Perfil + Identidad Usuario/Constructora/Drive -->
-      <div class="flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-xl glass-card">
-        <select
-          id="quickProfileSelect"
-          title="Cambiar perfil o estación de trabajo predeterminada"
-          class="studio-input max-w-[130px] sm:max-w-[175px] truncate px-2 py-1 rounded-lg text-[11px] font-bold text-emerald-300 cursor-pointer"
-        ></select>
-
+        <!-- Foto de Perfil Cuadrada del Usuario (al hacer clic abre cuenta, marca y Drive) -->
         <button
           type="button"
           id="btnOpenWorkspaceModal"
-          title="Configurar perfil de usuario/constructora, estaciones de trabajo y respaldo en Google Drive"
-          class="btn-luminous flex items-center gap-2 pl-1 pr-2 py-0.5 rounded-lg hover:bg-white/10 transition text-left"
+          title="DRK Studio • Perfil, marca de obra y respaldo Google Drive"
+          class="btn-luminous relative w-9 h-9 rounded-xl overflow-hidden ring-1 ring-emerald-400/55 hover:ring-emerald-300 transition shrink-0"
         >
-          <div class="relative shrink-0">
-            <img
-              id="headerAvatarImg"
-              alt="Avatar"
-              referrerpolicy="no-referrer"
-              class="w-7 h-7 rounded-full object-cover ring-2 ring-emerald-400/70 bg-slate-800 hidden"
-            />
-            <div
-              id="headerAvatarFallback"
-              class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center ring-2 ring-white/30"
-            >
-              U
-            </div>
-            <span
-              id="headerCloudDot"
-              title="Estado de sincronización Google Drive"
-              class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-slate-950"
-            ></span>
+          <img
+            id="headerAvatarImg"
+            alt="Perfil de usuario"
+            referrerpolicy="no-referrer"
+            class="w-full h-full rounded-xl object-cover bg-slate-800 hidden"
+          />
+          <div
+            id="headerAvatarFallback"
+            class="w-full h-full rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center"
+          >
+            U
           </div>
-
-          <div class="block leading-tight max-w-[125px] sm:max-w-[155px]">
-            <div id="headerWorkspaceName" class="text-[11px] font-extrabold truncate">Espacio Local</div>
-            <div id="headerWorkspaceSub" class="text-[9.5px] opacity-75 truncate">Cuenta / Drive</div>
-          </div>
+          <span
+            id="headerCloudDot"
+            title="Estado de sincronización Google Drive"
+            class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-sm bg-slate-400 ring-1 ring-slate-950"
+          ></span>
         </button>
+
+        <!-- Botón Solo Icono Guardar (Tema + Preferencias + Perfil Activo) -->
+        <button
+          type="button"
+          id="btnQuickSaveAll"
+          title="Guardar tema, ubicación, estilos y toda la configuración actual"
+          aria-label="Guardar configuración"
+          class="btn-luminous w-9 h-9 rounded-xl bg-emerald-400/20 border border-emerald-400/50 text-emerald-300 hover:bg-emerald-400/30 flex items-center justify-center shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h9l3 3v13a2 2 0 01-2 2z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 21v-6h6v6M9 3v4h5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Derecha: Selector Rápido de Perfil + Temas + Acciones PDF -->
+    <div class="flex items-center gap-2 flex-wrap">
+
+      <!-- Selector Rápido de Estación de Trabajo / Perfil -->
+      <div class="px-2 py-1 rounded-xl glass-card">
+        <select
+          id="quickProfileSelect"
+          title="Cambiar perfil o estación de trabajo predeterminada"
+          class="studio-input max-w-[145px] sm:max-w-[185px] truncate px-2 py-1 rounded-lg text-[11px] font-bold text-emerald-300 cursor-pointer"
+        ></select>
       </div>
 
       <!-- Selector de 4 Atmósferas Visuales -->
@@ -1134,7 +1232,7 @@
             </svg>
           </div>
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold">Cuenta, Marca de Obra y Respaldo Google Drive</h2>
+            <h2 class="text-sm sm:text-base font-extrabold">DRK Studio • Cuenta, Marca de Obra y Google Drive</h2>
             <p class="text-[11px] opacity-75">Personaliza tu identidad, gestiona perfiles y sincroniza sin servidores</p>
           </div>
         </div>
@@ -1475,11 +1573,10 @@
         // Identidad, Perfiles y Google Drive
         quickProfileSelect: document.getElementById('quickProfileSelect'),
         btnOpenWorkspaceModal: document.getElementById('btnOpenWorkspaceModal'),
+        btnQuickSaveAll: document.getElementById('btnQuickSaveAll'),
         headerAvatarImg: document.getElementById('headerAvatarImg'),
         headerAvatarFallback: document.getElementById('headerAvatarFallback'),
         headerCloudDot: document.getElementById('headerCloudDot'),
-        headerWorkspaceName: document.getElementById('headerWorkspaceName'),
-        headerWorkspaceSub: document.getElementById('headerWorkspaceSub'),
         workspaceModal: document.getElementById('workspaceModal'),
         btnCloseWorkspaceModal: document.getElementById('btnCloseWorkspaceModal'),
         accountBadgeStatus: document.getElementById('accountBadgeStatus'),
@@ -2878,6 +2975,7 @@
 
       function persistWorkspaceToLocal() {
         try {
+          const currentSnap = snapshotCurrentConfig();
           const toSave = {
             displayName: state.workspace.displayName,
             subtitle: state.workspace.subtitle,
@@ -2888,9 +2986,32 @@
             googleClientId: state.workspace.googleClientId,
             activeProfileId: state.workspace.activeProfileId,
             profiles: state.workspace.profiles,
+            lastSavedSnapshot: currentSnap,
           };
           localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(toSave));
         } catch (_) {}
+      }
+
+      async function saveAllWorkspacePreferences() {
+        const idx = state.workspace.profiles.findIndex(
+          (p) => p.id === state.workspace.activeProfileId
+        );
+        if (idx !== -1) {
+          const currentName = state.workspace.profiles[idx].name;
+          state.workspace.profiles[idx] = {
+            id: state.workspace.activeProfileId,
+            name: currentName,
+            ...snapshotCurrentConfig(),
+          };
+        }
+        syncAccountHeaderUI();
+        persistWorkspaceToLocal();
+
+        if (state.workspace.authMode === 'google' && state.workspace.accessToken) {
+          await syncProfilesToDrive();
+        } else {
+          showToast('¡Tema, preferencias y configuración guardados!', 'success');
+        }
       }
 
       function syncDirectionUI() {
@@ -3068,8 +3189,6 @@
         const initial = name.charAt(0).toUpperCase() || 'U';
         const avatarSrc = ws.avatarDataUrl || ws.googleAvatarUrl;
 
-        els.headerWorkspaceName.textContent = name;
-        els.headerWorkspaceSub.textContent = sub;
         els.wsDisplayNameInput.value = name;
         els.wsSubtitleInput.value = sub;
         els.googleClientIdInput.value = ws.googleClientId || '';
@@ -3102,8 +3221,8 @@
 
         const isConnected = ws.authMode === 'google' || ws.authMode === 'demo';
         els.headerCloudDot.className = isConnected
-          ? 'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950'
-          : 'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-slate-950';
+          ? 'absolute bottom-0.5 right-0.5 w-2 h-2 rounded-sm bg-emerald-400 ring-1 ring-slate-950'
+          : 'absolute bottom-0.5 right-0.5 w-2 h-2 rounded-sm bg-slate-400 ring-1 ring-slate-950';
 
         els.accountBadgeStatus.textContent =
           ws.authMode === 'google'
@@ -3200,6 +3319,10 @@
           )}&fields=files(id,name)`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
+        if (!searchRes.ok) {
+          const errTxt = await searchRes.text();
+          throw new Error(`Drive search error (${searchRes.status}): ${errTxt}`);
+        }
         const searchData = await searchRes.json();
         if (searchData.files && searchData.files.length > 0) {
           return searchData.files[0].id;
@@ -3219,6 +3342,10 @@
           },
           body: JSON.stringify(meta),
         });
+        if (!createRes.ok) {
+          const errTxt = await createRes.text();
+          throw new Error(`Drive folder create error (${createRes.status}): ${errTxt}`);
+        }
         const created = await createRes.json();
         return created.id;
       }
@@ -3377,25 +3504,57 @@
             mimeType: 'application/pdf',
           };
 
-          const form = new FormData();
-          form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-          form.append('file', new Blob([bytes], { type: 'application/pdf' }));
-
-          const res = await fetch(
-            'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+          // Paso 1: Iniciar sesión de subida Resumable en Google Drive API v3
+          const initRes = await fetch(
+            'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable',
             {
               method: 'POST',
-              headers: { Authorization: `Bearer ${ws.accessToken}` },
-              body: form,
+              headers: {
+                Authorization: `Bearer ${ws.accessToken}`,
+                'Content-Type': 'application/json; charset=UTF-8',
+                'X-Upload-Content-Type': 'application/pdf',
+                'X-Upload-Content-Length': String(bytes.byteLength),
+              },
+              body: JSON.stringify(metadata),
             }
           );
 
-          if (!res.ok) throw new Error('Error subiendo PDF a Drive');
+          if (!initRes.ok) {
+            if (initRes.status === 401) {
+              throw new Error('TOKEN_EXPIRED');
+            }
+            const errDetail = await initRes.text();
+            throw new Error(`Init upload (${initRes.status}): ${errDetail}`);
+          }
+
+          const uploadLocation = initRes.headers.get('Location');
+          if (!uploadLocation) {
+            throw new Error('No se recibió URL de sesión de subida de Google Drive');
+          }
+
+          // Paso 2: Enviar los bytes binarios del PDF HD directamente
+          const putRes = await fetch(uploadLocation, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/pdf',
+            },
+            body: bytes,
+          });
+
+          if (!putRes.ok) {
+            const putErr = await putRes.text();
+            throw new Error(`PUT upload (${putRes.status}): ${putErr}`);
+          }
+
           els.googleSyncTimestamp.textContent = `PDF guardado en Drive (${new Date().toLocaleTimeString()})`;
           showToast(`¡"${fileName}" guardado en tu Google Drive en HD!`, 'success');
         } catch (err) {
           console.error(err);
-          showToast('Error al subir el PDF HD a Google Drive.', 'error');
+          if (err && err.message === 'TOKEN_EXPIRED') {
+            showToast('Tu sesión de Google expiró. Haz clic en "Desconectar" y vuelve a conectar.', 'warn');
+          } else {
+            showToast('No se pudo subir el PDF a Drive. Verifica permisos o reconecta Google.', 'error');
+          }
         } finally {
           els.btnDriveUploadCurrentPdf.disabled = false;
           els.btnDriveUploadCurrentPdf.textContent = origLabel;
@@ -3540,10 +3699,15 @@
         const activeProf =
           state.workspace.profiles.find((p) => p.id === state.workspace.activeProfileId) ||
           state.workspace.profiles[0];
+        const savedSnap = loaded && loaded.lastSavedSnapshot ? loaded.lastSavedSnapshot : activeProf;
         if (activeProf) {
           state.workspace.activeProfileId = activeProf.id;
-          if (activeProf.theme) state.theme = activeProf.theme;
-          if (activeProf.num) Object.assign(state.num, activeProf.num);
+        }
+        if (savedSnap) {
+          if (savedSnap.theme) state.theme = savedSnap.theme;
+          if (savedSnap.num) Object.assign(state.num, savedSnap.num);
+          if (savedSnap.sig) Object.assign(state.sig, savedSnap.sig);
+          if (savedSnap.stamp) Object.assign(state.stamp, savedSnap.stamp);
         }
         syncAllControlsFromState();
         syncAccountHeaderUI();
@@ -3605,6 +3769,8 @@
           els.workspaceModal.classList.remove('hidden');
           els.workspaceModal.classList.add('flex');
         });
+
+        els.btnQuickSaveAll.addEventListener('click', saveAllWorkspacePreferences);
 
         els.btnCloseWorkspaceModal.addEventListener('click', () => {
           els.workspaceModal.classList.add('hidden');
