@@ -1,0 +1,4150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio Studio Pro HD — Numeración, Firma y Sello Vectorial PDF</title>
+
+  <!-- Tipografías Editoriales y Técnicas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&family=JetBrains+Mono:ital,wght@0,400;0,700;0,800;1,400&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet" />
+
+  <!-- pdf-lib y fontkit para inyección vectorial HD sin pérdida de nitidez -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+
+  <!-- PDF.js para renderizado de vista previa en alta definición -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- Google Identity Services (Login 1-Clic + Google Drive API sin backend) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- Filtro limpio para aviso de Tailwind CDN en entorno navegador -->
+  <script>
+    (function () {
+      const origWarn = console.warn;
+      console.warn = function (...args) {
+        if (typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
+        origWarn.apply(console, args);
+      };
+    })();
+  </script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --orb-1: rgba(56, 189, 248, 0.28);
+      --orb-2: rgba(16, 185, 129, 0.24);
+      --orb-3: rgba(139, 92, 246, 0.26);
+      --glass-surface: rgba(15, 23, 42, 0.72);
+      --glass-card: rgba(30, 41, 59, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --input-bg: rgba(15, 23, 42, 0.78);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-glow: rgba(16, 185, 129, 0.35);
+    }
+
+    body[data-theme="aurora"] {
+      --bg-base: #070b14;
+      --orb-1: rgba(56, 189, 248, 0.30);
+      --orb-2: rgba(16, 185, 129, 0.25);
+      --orb-3: rgba(129, 140, 248, 0.28);
+      --glass-surface: rgba(13, 20, 36, 0.75);
+      --glass-card: rgba(26, 37, 62, 0.58);
+      --glass-border: rgba(148, 163, 184, 0.22);
+      --input-bg: rgba(11, 18, 32, 0.84);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-glow: rgba(52, 211, 153, 0.38);
+    }
+
+    body[data-theme="emerald"] {
+      --bg-base: #041311;
+      --orb-1: rgba(16, 185, 129, 0.32);
+      --orb-2: rgba(6, 182, 212, 0.26);
+      --orb-3: rgba(20, 184, 166, 0.25);
+      --glass-surface: rgba(7, 29, 26, 0.76);
+      --glass-card: rgba(14, 48, 43, 0.58);
+      --glass-border: rgba(45, 212, 191, 0.24);
+      --input-bg: rgba(5, 24, 21, 0.85);
+      --text-main: #ecfdf5;
+      --text-muted: #99f6e4;
+      --accent-glow: rgba(16, 185, 129, 0.42);
+    }
+
+    body[data-theme="sunset"] {
+      --bg-base: #130918;
+      --orb-1: rgba(244, 63, 94, 0.28);
+      --orb-2: rgba(245, 158, 11, 0.24);
+      --orb-3: rgba(168, 85, 247, 0.30);
+      --glass-surface: rgba(28, 14, 36, 0.76);
+      --glass-card: rgba(49, 24, 62, 0.56);
+      --glass-border: rgba(244, 114, 182, 0.24);
+      --input-bg: rgba(22, 10, 29, 0.85);
+      --text-main: #fdf2f8;
+      --text-muted: #fbcfe8;
+      --accent-glow: rgba(251, 113, 133, 0.38);
+    }
+
+    body[data-theme="daylight"] {
+      --bg-base: #eef4fb;
+      --orb-1: rgba(56, 189, 248, 0.28);
+      --orb-2: rgba(16, 185, 129, 0.22);
+      --orb-3: rgba(167, 139, 250, 0.24);
+      --glass-surface: rgba(255, 255, 255, 0.84);
+      --glass-card: rgba(241, 245, 249, 0.82);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --input-bg: rgba(255, 255, 255, 0.94);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-glow: rgba(16, 185, 129, 0.28);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.45s ease, color 0.35s ease;
+    }
+
+    /* Orbes Aurora Animados */
+    .aurora-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.9;
+      animation: floatAurora 18s ease-in-out infinite alternate;
+    }
+
+    .aurora-orb-1 {
+      width: 48vw;
+      height: 48vw;
+      top: -12%;
+      left: -8%;
+      background: radial-gradient(circle, var(--orb-1), transparent 70%);
+    }
+
+    .aurora-orb-2 {
+      width: 44vw;
+      height: 44vw;
+      bottom: -14%;
+      right: -6%;
+      background: radial-gradient(circle, var(--orb-2), transparent 70%);
+      animation-delay: -6s;
+    }
+
+    .aurora-orb-3 {
+      width: 38vw;
+      height: 38vw;
+      top: 32%;
+      left: 34%;
+      background: radial-gradient(circle, var(--orb-3), transparent 70%);
+      animation-delay: -12s;
+    }
+
+    @keyframes floatAurora {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(3%, -4%) scale(1.07); }
+      100% { transform: translate(-3%, 3%) scale(0.96); }
+    }
+
+    .glass-sidebar {
+      background: var(--glass-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-color: var(--glass-border);
+    }
+
+    .glass-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+    }
+
+    .studio-input {
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .studio-input:focus {
+      outline: none;
+      border-color: #34d399;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Botones luminosos sin opacar en hover */
+    .btn-luminous {
+      transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.22s ease, filter 0.22s ease;
+    }
+
+    .btn-luminous:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 6px 20px -4px var(--accent-glow);
+    }
+
+    .btn-luminous:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Escenario del Visor */
+    .canvas-stage-grid {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Elementos arrastrables sobre la hoja */
+    .draggable-overlay {
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .draggable-overlay:hover {
+      box-shadow: 0 0 0 2px #34d399, 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .draggable-overlay.dragging {
+      cursor: grabbing;
+      box-shadow: 0 0 0 2.5px #38bdf8, 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Acordeones limpios */
+    details.studio-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    details.studio-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.studio-accordion[open] .acc-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+  </style>
+</head>
+<body data-theme="aurora" class="h-screen flex flex-col overflow-hidden select-none">
+
+  <!-- Fondo Ambiental Animado -->
+  <div class="aurora-backdrop">
+    <div class="aurora-orb aurora-orb-1"></div>
+    <div class="aurora-orb aurora-orb-2"></div>
+    <div class="aurora-orb aurora-orb-3"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BARRA SUPERIOR (HEADER)                                               -->
+  <!-- ===================================================================== -->
+  <header class="relative z-20 px-3 sm:px-5 py-2.5 glass-sidebar border-b flex items-center justify-between gap-2 flex-wrap">
+    <!-- Izquierda: Toggle Panel + Marca -->
+    <div class="flex items-center gap-2.5">
+      <button
+        type="button"
+        id="btnToggleSidebar"
+        title="Mostrar u ocultar panel lateral de edición"
+        class="btn-luminous px-2.5 py-2 rounded-xl glass-card text-xs font-bold flex items-center gap-1.5"
+      >
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+        <span class="hidden sm:inline">Panel</span>
+      </button>
+
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-400 to-sky-500 flex items-center justify-center text-slate-950 font-black text-sm shadow-lg">
+          HD
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Folio Studio Pro</h1>
+            <span class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono font-bold">
+              VECTOR HD
+            </span>
+          </div>
+          <p class="text-[11px] opacity-75 hidden sm:block">Foliado Correlativo/Regresivo, Firma y Sello sin pérdida de nitidez</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Derecha: Perfil/Cuenta + Temas + Acciones PDF -->
+    <div class="flex items-center gap-2 flex-wrap">
+
+      <!-- Selector Rápido de Perfil + Identidad Usuario/Constructora/Drive -->
+      <div class="flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-xl glass-card">
+        <select
+          id="quickProfileSelect"
+          title="Cambiar perfil o estación de trabajo predeterminada"
+          class="studio-input max-w-[130px] sm:max-w-[175px] truncate px-2 py-1 rounded-lg text-[11px] font-bold text-emerald-300 cursor-pointer"
+        ></select>
+
+        <button
+          type="button"
+          id="btnOpenWorkspaceModal"
+          title="Configurar perfil de usuario/constructora, estaciones de trabajo y respaldo en Google Drive"
+          class="btn-luminous flex items-center gap-2 pl-1 pr-2 py-0.5 rounded-lg hover:bg-white/10 transition text-left"
+        >
+          <div class="relative shrink-0">
+            <img
+              id="headerAvatarImg"
+              alt="Avatar"
+              referrerpolicy="no-referrer"
+              class="w-7 h-7 rounded-full object-cover ring-2 ring-emerald-400/70 bg-slate-800 hidden"
+            />
+            <div
+              id="headerAvatarFallback"
+              class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center ring-2 ring-white/30"
+            >
+              U
+            </div>
+            <span
+              id="headerCloudDot"
+              title="Estado de sincronización Google Drive"
+              class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-slate-950"
+            ></span>
+          </div>
+
+          <div class="block leading-tight max-w-[125px] sm:max-w-[155px]">
+            <div id="headerWorkspaceName" class="text-[11px] font-extrabold truncate">Espacio Local</div>
+            <div id="headerWorkspaceSub" class="text-[9.5px] opacity-75 truncate">Cuenta / Drive</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Selector de 4 Atmósferas Visuales -->
+      <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl glass-card" title="Cambiar atmósfera visual">
+        <button type="button" data-theme-choice="aurora" title="Aurora Cosmos" class="theme-dot-btn w-4 h-4 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-500 ring-2 ring-white scale-110 transition"></button>
+        <button type="button" data-theme-choice="emerald" title="Prisma Esmeralda" class="theme-dot-btn w-4 h-4 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-500 opacity-75 transition"></button>
+        <button type="button" data-theme-choice="sunset" title="Atardecer Velvet" class="theme-dot-btn w-4 h-4 rounded-full bg-gradient-to-tr from-rose-400 to-amber-400 opacity-75 transition"></button>
+        <button type="button" data-theme-choice="daylight" title="Cristal Día (Modo Claro)" class="theme-dot-btn w-4 h-4 rounded-full bg-gradient-to-tr from-slate-100 to-sky-300 border border-slate-400 opacity-75 transition"></button>
+      </div>
+
+      <!-- PDF de Prueba Mixto -->
+      <button
+        type="button"
+        id="btnLoadDemo"
+        title="Cargar expediente de prueba con hojas blancas, oscuras y giradas"
+        class="btn-luminous px-3 py-2 rounded-xl glass-card text-xs font-bold text-amber-300"
+      >
+        PDF Prueba
+      </button>
+
+      <!-- Importar PDF -->
+      <input type="file" id="pdfFileInput" accept="application/pdf" class="hidden" />
+      <button
+        type="button"
+        id="btnImportPdf"
+        class="btn-luminous px-3.5 py-2 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-extrabold flex items-center gap-1.5"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>Importar PDF</span>
+      </button>
+
+      <!-- Exportar PDF HD -->
+      <button
+        type="button"
+        id="btnExportPdf"
+        class="btn-luminous px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 text-xs font-black shadow-lg flex items-center gap-1.5"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span id="btnExportLabel">Exportar PDF HD</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CUERPO PRINCIPAL: PANEL LATERAL + VISOR INTERACTIVO HD                -->
+  <!-- ===================================================================== -->
+  <div class="relative z-10 flex-1 flex overflow-hidden">
+
+    <!-- PANEL LATERAL IZQUIERDO PLEGABLE -->
+    <aside id="controlSidebar" class="w-full sm:w-[395px] shrink-0 glass-sidebar border-r flex flex-col overflow-hidden transition-all duration-300">
+      <!-- Navegación de 3 Pestañas -->
+      <div class="p-2.5 border-b border-white/10 grid grid-cols-3 gap-1.5">
+        <button type="button" data-tab="tab-numeracion" class="tab-btn py-2 px-2 rounded-xl bg-emerald-400/20 border border-emerald-400/60 text-emerald-300 text-xs font-extrabold transition">
+          1. Foliado
+        </button>
+        <button type="button" data-tab="tab-diseno" class="tab-btn py-2 px-2 rounded-xl studio-input opacity-80 text-xs font-bold transition">
+          2. Estilo/Fondo
+        </button>
+        <button type="button" data-tab="tab-firmas" class="tab-btn py-2 px-2 rounded-xl studio-input opacity-80 text-xs font-bold transition">
+          3. Firma/Sello
+        </button>
+      </div>
+
+      <!-- Contenedor Scrolleable de Pestañas -->
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
+
+        <!-- =============================================================== -->
+        <!-- PESTAÑA 1: FOLIADO CORRELATIVO / REGRESIVO + A4 + HOJAS BLANCAS -->
+        <!-- =============================================================== -->
+        <div id="tab-numeracion" class="tab-panel space-y-3">
+
+          <!-- Acordeón 1.1: Sentido de Foliación y Formato -->
+          <details open class="studio-accordion rounded-2xl glass-card p-3.5 space-y-3">
+            <summary class="flex items-center justify-between font-extrabold text-xs uppercase tracking-wider text-emerald-400">
+              <span>Sentido de Foliado y Formato</span>
+              <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold">
+                  <input type="checkbox" id="numEnabled" checked class="accent-emerald-400 w-4 h-4 rounded" />
+                  <span>Activo</span>
+                </label>
+              </div>
+            </summary>
+
+            <div class="pt-2 space-y-3">
+              <!-- Detector de Foliación Existente -->
+              <div id="detectedFoliationBadge" class="hidden px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/40 text-[11px] text-sky-200 flex items-center justify-between gap-2">
+                <span id="detectedFoliationText">Foliado detectado</span>
+              </div>
+
+              <!-- Correlativo vs Regresivo -->
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btnDirNormal" class="p-2.5 rounded-xl bg-emerald-400/20 border border-emerald-400 text-emerald-300 text-left transition">
+                  <div class="text-xs font-extrabold">Correlativo (1 → N)</div>
+                  <div class="text-[10px] opacity-80">Orden progresivo estándar</div>
+                </button>
+                <button type="button" id="btnDirInverse" class="p-2.5 rounded-xl studio-input opacity-80 text-left transition">
+                  <div class="text-xs font-extrabold">Regresivo (N → 1)</div>
+                  <div class="text-[10px] opacity-80">Orden notarial / legajos</div>
+                </button>
+              </div>
+
+              <!-- Formato de Numeración (con ceros 01, 001, 0001) -->
+              <div>
+                <label for="numFormatPreset" class="block text-[11px] opacity-80 mb-1">Formato del Folio</label>
+                <select id="numFormatPreset" class="studio-input w-full px-3 py-2 rounded-xl text-xs font-semibold">
+                  <option value="{nn}" selected>2 dígitos con cero (01, 02, 03...)</option>
+                  <option value="{nnn}">3 dígitos con ceros (001, 002, 003...)</option>
+                  <option value="{nnnn}">4 dígitos con ceros (0001, 0002...)</option>
+                  <option value="{auto}">Auto-Ceros según total de hojas</option>
+                  <option value="{n}">Número simple (1, 2, 3...)</option>
+                  <option value="FOLIO N° {nn}">FOLIO N° 01, FOLIO N° 02...</option>
+                  <option value="FOLIO N° {nnn}">FOLIO N° 001, FOLIO N° 002...</option>
+                  <option value="Pág. {nn} de {tt}">Pág. 01 de 10</option>
+                  <option value="{nn} / {tt}">01 / 10</option>
+                  <option value="custom">Plantilla personalizada...</option>
+                </select>
+              </div>
+
+              <div id="customTemplateWrap" class="hidden">
+                <label for="numCustomTemplate" class="block text-[11px] opacity-80 mb-1">
+                  Plantilla (<code class="text-emerald-300">{n}</code>, <code class="text-emerald-300">{nn}</code>, <code class="text-emerald-300">{nnn}</code>, <code class="text-emerald-300">{total}</code>)
+                </label>
+                <input type="text" id="numCustomTemplate" value="EXP. {nnn} / {tt}" class="studio-input w-full px-3 py-1.5 rounded-xl text-xs font-mono" />
+              </div>
+
+              <!-- Inicio, Omitir Carátula y Estabilidad de Cajita -->
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="numStart" class="block text-[11px] opacity-80 mb-1">Número Inicial</label>
+                  <input type="number" id="numStart" value="1" min="0" class="studio-input w-full px-3 py-1.5 rounded-xl text-xs font-bold" />
+                </div>
+                <div>
+                  <label for="numPageRule" class="block text-[11px] opacity-80 mb-1">Aplicar en Páginas</label>
+                  <select id="numPageRule" class="studio-input w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold">
+                    <option value="all" selected>Todas las hojas</option>
+                    <option value="skip_first">Omitir carátula (desde 2)</option>
+                    <option value="odd">Solo impares</option>
+                    <option value="even">Solo pares</option>
+                    <option value="range">Rango personalizado...</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="numCustomRangeWrap" class="hidden">
+                <label for="numCustomRange" class="block text-[11px] opacity-80 mb-1">Rango de páginas (ej. 2-8, 12)</label>
+                <input type="text" id="numCustomRange" value="2-10" class="studio-input w-full px-3 py-1.5 rounded-xl text-xs font-mono" />
+              </div>
+
+              <div class="space-y-1.5 pt-1">
+                <label class="flex items-center gap-2 text-xs cursor-pointer">
+                  <input type="checkbox" id="numSkipFirst" class="accent-emerald-400 rounded" />
+                  <span>Omitir numeración en la 1ra hoja (carátula)</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs cursor-pointer">
+                  <input type="checkbox" id="numUniformBox" checked class="accent-emerald-400 rounded" />
+                  <span>Cajita de ancho uniforme en todo el expediente</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs cursor-pointer">
+                  <input type="checkbox" id="numAutoScaleDigits" checked class="accent-emerald-400 rounded" />
+                  <span>Auto-recalcular escala si supera 100 o 1,000 folios</span>
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <!-- Acordeón 1.2: Selector Interactivo en Hoja A4 Real (Vertical / Horizontal) -->
+          <details open class="studio-accordion rounded-2xl glass-card p-3.5 space-y-3">
+            <summary class="flex items-center justify-between font-extrabold text-xs uppercase tracking-wider text-sky-300">
+              <span>Ubicación Uniforme en Hoja A4</span>
+              <svg class="acc-chevron w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+
+            <div class="pt-2 space-y-3">
+              <!-- Conmutador Vertical / Horizontal de la Hoja A4 -->
+              <div class="flex items-center justify-between gap-2">
+                <span id="a4DimLabel" class="text-[10.5px] font-mono opacity-75">A4 Vertical • 210 × 297 mm</span>
+                <div class="flex items-center gap-1 p-0.5 rounded-lg studio-input">
+                  <button type="button" id="btnA4Portrait" class="px-2 py-1 rounded-md bg-emerald-400/25 text-emerald-300 text-[10.5px] font-bold transition">
+                    Vertical
+                  </button>
+                  <button type="button" id="btnA4Landscape" class="px-2 py-1 rounded-md opacity-75 text-[10.5px] font-bold transition">
+                    Horizontal
+                  </button>
+                </div>
+              </div>
+
+              <!-- Representación Real de Hoja A4 con 9 Zonas Interactivas -->
+              <div class="flex justify-center py-1">
+                <div
+                  id="a4SheetMockup"
+                  class="relative w-[166px] h-[234px] rounded-lg bg-white text-slate-800 shadow-xl border border-slate-300/80 transition-all duration-300 overflow-hidden"
+                >
+                  <!-- Líneas simuladas de documento oficial -->
+                  <div class="absolute inset-4 pointer-events-none flex flex-col justify-between opacity-20">
+                    <div class="space-y-1.5">
+                      <div class="h-1.5 w-1/2 bg-slate-500 rounded"></div>
+                      <div class="h-1 w-full bg-slate-400 rounded"></div>
+                      <div class="h-1 w-5/6 bg-slate-400 rounded"></div>
+                    </div>
+                    <div class="space-y-1.5">
+                      <div class="h-1 w-full bg-slate-400 rounded"></div>
+                      <div class="h-1 w-11/12 bg-slate-400 rounded"></div>
+                      <div class="h-1 w-4/5 bg-slate-400 rounded"></div>
+                      <div class="h-1 w-full bg-slate-400 rounded"></div>
+                    </div>
+                    <div class="flex justify-between items-center pt-2">
+                      <div class="h-3 w-12 border border-slate-500 rounded-sm"></div>
+                      <div class="w-5 h-5 rounded-full border border-slate-500"></div>
+                    </div>
+                  </div>
+
+                  <!-- Margen de seguridad punteado -->
+                  <div class="absolute inset-2 border border-dashed border-sky-400/50 rounded pointer-events-none"></div>
+
+                  <!-- Grilla 3x3 de Puntos de Anclaje -->
+                  <div id="numAnchorGrid" class="relative z-10 w-full h-full grid grid-cols-3 grid-rows-3 p-1.5">
+                    <button type="button" data-anchor="top-left" title="Superior Izquierda" class="anchor-cell flex items-start justify-start p-1 rounded hover:bg-emerald-500/10 transition">
+                      <span class="anchor-pill px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-slate-400/55 text-transparent transition">01</span>
+                    </button>
+                    <button type="button" data-anchor="top-center" title="Superior Centro" class="anchor-cell flex items-start justify-center p-1 rounded hover:bg-emerald-500/10 transition">
+                      <span class="anchor-pill px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-slate-400/55 text-transparent transition">01</span>
+                    </button>
+                    <button type="button" data-anchor="top-right" title="Superior Derecha" class="anchor-cell active bg-emerald-500/15 flex items-start justify-end p-1 rounded hover:bg-emerald-500/10 transition">
+                      <span class="anchor-pill px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-zinc-950 text-emerald-300 shadow transition">01</span>
+                    </button>
+
+                    <button type="button" data-anchor="middle-left" title="Centro Izquierda" class="anchor-cell flex items-center justify-start p-1 rounded hover:bg-emerald-500/10 transition">
+                      <span class="anchor-pill px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-slate-400/55 text-transparent transition">01</span>
+                    </button>
+                    <button type="button" data-anchor="middle-center" title="Centro de Hoja" class="anchor-cell flex items-center justify-center p-1 rounded hover:bg-emerald-500/10 transition">
+                      <span class="anchor-pill px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-slate-400/55 text-transparent transition">01</span>
+                    </button>
+                    <button type="button" data-anchor="middle-right" title="Centro Derecha" class="anchor-cell flex items-center justify-end p-1 rounded hover:bg-emerald-500/10 transition">
+                      <span class="anchor-pill px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-slate-400/55 text-transparent transition">01</span>
+                    </button>
+
+                    <button type="button" data-anchor="bottom-left" title="Inferior Izquierda" class="anchor-cell flex items-end justify-start p-1 rounded hover:bg-emerald-500/10 transition">
+                      <span class="anchor-pill px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-slate-400/55 text-transparent transition">01</span>
+                    </button>
+                    <button type="button" data-anchor="bottom-center" title="Inferior Centro" class="anchor-cell flex items-end justify-center p-1 rounded hover:bg-emerald-500/10 transition">
+                      <span class="anchor-pill px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-slate-400/55 text-transparent transition">01</span>
+                    </button>
+                    <button type="button" data-anchor="bottom-right" title="Inferior Derecha" class="anchor-cell flex items-end justify-end p-1 rounded hover:bg-emerald-500/10 transition">
+                      <span class="anchor-pill px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-slate-400/55 text-transparent transition">01</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ajuste Milimétrico X / Y -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="opacity-80">Margen X</span>
+                    <span id="numOffsetXVal" class="font-mono text-emerald-300 font-bold">28 pt</span>
+                  </div>
+                  <input type="range" id="numOffsetX" min="0" max="220" value="28" class="w-full accent-emerald-400" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="opacity-80">Margen Y</span>
+                    <span id="numOffsetYVal" class="font-mono text-emerald-300 font-bold">24 pt</span>
+                  </div>
+                  <input type="range" id="numOffsetY" min="0" max="220" value="24" class="w-full accent-emerald-400" />
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Acordeón 1.3: Hojas en Blanco (Separadores para Planillas / Originales) -->
+          <details class="studio-accordion rounded-2xl glass-card p-3.5 space-y-3">
+            <summary class="flex items-center justify-between font-extrabold text-xs uppercase tracking-wider text-amber-300">
+              <span>Hojas en Blanco (Planillas / Originales)</span>
+              <svg class="acc-chevron w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+
+            <div class="pt-2 space-y-2.5">
+              <p class="text-[11px] opacity-80 leading-relaxed">
+                Inserta páginas reservadas para anexar planillas u originales físicos. En el visor verás su nombre de referencia y <strong>saldrán en blanco al exportar</strong> manteniendo la secuencia del foliado.
+              </p>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                  <label for="blankInsertTitle" class="block text-[10.5px] opacity-80 mb-1">Nombre Identificador</label>
+                  <input type="text" id="blankInsertTitle" placeholder="Ej: Planilla Original N° 01" class="studio-input w-full px-2.5 py-1.5 rounded-xl text-xs" />
+                </div>
+                <div>
+                  <label for="blankInsertCount" class="block text-[10.5px] opacity-80 mb-1">Cant. Hojas</label>
+                  <input type="number" id="blankInsertCount" value="1" min="1" max="50" class="studio-input w-full px-2.5 py-1.5 rounded-xl text-xs font-bold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="blankInsertMode" class="block text-[10.5px] opacity-80 mb-1">Ubicación en Expediente</label>
+                  <select id="blankInsertMode" class="studio-input w-full px-2 py-1.5 rounded-xl text-xs">
+                    <option value="after">Después de página...</option>
+                    <option value="before">Antes de página...</option>
+                    <option value="start">Al inicio del expediente</option>
+                    <option value="end">Al final del expediente</option>
+                  </select>
+                </div>
+                <div id="blankTargetPageWrap">
+                  <label for="blankInsertTargetPage" class="block text-[10.5px] opacity-80 mb-1">N° de Página Ref.</label>
+                  <input type="number" id="blankInsertTargetPage" value="1" min="1" class="studio-input w-full px-2.5 py-1.5 rounded-xl text-xs font-bold" />
+                </div>
+              </div>
+
+              <button type="button" id="btnAddBlankInsert" class="btn-luminous w-full py-2 rounded-xl bg-amber-400/20 border border-amber-400/60 text-amber-200 text-xs font-extrabold">
+                + Insertar Hoja(s) en Blanco
+              </button>
+
+              <div id="blankInsertsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PESTAÑA 2: DISEÑO, TIPOGRAFÍA Y ESCUDO DE CONTRASTE             -->
+        <!-- =============================================================== -->
+        <div id="tab-diseno" class="tab-panel hidden space-y-3">
+
+          <!-- Plantillas Maestras Prediseñadas -->
+          <details open class="studio-accordion rounded-2xl glass-card p-3.5 space-y-2.5">
+            <summary class="flex items-center justify-between font-extrabold text-xs uppercase tracking-wider text-emerald-400">
+              <span>8 Plantillas Maestras de Foliado</span>
+              <svg class="acc-chevron w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+
+            <div class="pt-2 grid grid-cols-2 gap-2">
+              <button type="button" data-preset="obsidian" class="preset-style-btn p-2.5 rounded-xl bg-zinc-950 border border-emerald-400/60 text-left transition">
+                <div class="text-[11px] font-extrabold text-emerald-300">Obsidian Ejecutivo</div>
+                <div class="text-[9.5px] text-slate-400">Fondo oscuro + texto neón</div>
+              </button>
+              <button type="button" data-preset="alabaster" class="preset-style-btn p-2.5 rounded-xl bg-white text-slate-900 border border-slate-300 text-left transition">
+                <div class="text-[11px] font-extrabold">Alabastro Invertido</div>
+                <div class="text-[9.5px] text-slate-600">Ideal hojas negras / planos</div>
+              </button>
+              <button type="button" data-preset="notarial" class="preset-style-btn p-2.5 rounded-xl bg-amber-50 text-red-900 border border-red-800/60 text-left transition">
+                <div class="text-[11px] font-extrabold">Notarial Carmesí</div>
+                <div class="text-[9.5px] text-red-700">Clásico jurídico y actas</div>
+              </button>
+              <button type="button" data-preset="amber" class="preset-style-btn p-2.5 rounded-xl bg-amber-400 text-slate-950 border border-amber-600 text-left transition">
+                <div class="text-[11px] font-extrabold">Cápsula Ámbar Dual</div>
+                <div class="text-[9.5px] text-slate-800">Máxima visibilidad mixta</div>
+              </button>
+              <button type="button" data-preset="blueprint" class="preset-style-btn p-2.5 rounded-xl bg-sky-950 text-sky-200 border border-sky-400/60 text-left transition">
+                <div class="text-[11px] font-extrabold">Ingeniería Blueprint</div>
+                <div class="text-[9.5px] text-sky-300/80">Expedientes técnicos</div>
+              </button>
+              <button type="button" data-preset="emerald" class="preset-style-btn p-2.5 rounded-xl bg-emerald-950 text-emerald-200 border border-emerald-400/60 text-left transition">
+                <div class="text-[11px] font-extrabold">Esmeralda Auditoría</div>
+                <div class="text-[9.5px] text-emerald-300/80">Control patrimonial</div>
+              </button>
+              <button type="button" data-preset="gold" class="preset-style-btn p-2.5 rounded-xl bg-stone-900 text-amber-300 border border-amber-400/70 text-left transition">
+                <div class="text-[11px] font-extrabold">Certificación Oro</div>
+                <div class="text-[9.5px] text-amber-200/75">Resoluciones y diplomas</div>
+              </button>
+              <button type="button" data-preset="clean" class="preset-style-btn p-2.5 rounded-xl studio-input text-left transition">
+                <div class="text-[11px] font-extrabold">Tinta Limpia</div>
+                <div class="text-[9.5px] opacity-75">Sin fondo (solo texto)</div>
+              </button>
+            </div>
+          </details>
+
+          <!-- Tipografía y Grosor Vectorial Real -->
+          <details open class="studio-accordion rounded-2xl glass-card p-3.5 space-y-3">
+            <summary class="flex items-center justify-between font-extrabold text-xs uppercase tracking-wider text-sky-300">
+              <span>Tipografía y Grosor Real HD</span>
+              <svg class="acc-chevron w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+
+            <div class="pt-2 space-y-3">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="numFontFamily" class="block text-[11px] opacity-80 mb-1">Tipo de Letra</label>
+                  <select id="numFontFamily" class="studio-input w-full px-2.5 py-2 rounded-xl text-xs font-semibold">
+                    <option value="Montserrat" selected>Montserrat (Moderna)</option>
+                    <option value="Inter">Inter (Corporativa)</option>
+                    <option value="JetBrains Mono">JetBrains Mono (Técnica)</option>
+                    <option value="Lora">Lora (Editorial Serif)</option>
+                    <option value="Helvetica">Helvetica (ISO PDF)</option>
+                    <option value="TimesRoman">Times Roman (Legal)</option>
+                    <option value="Courier">Courier (Sello Máquina)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="numFontWeight" class="block text-[11px] opacity-80 mb-1">Grosor Real (PDF)</label>
+                  <select id="numFontWeight" class="studio-input w-full px-2.5 py-2 rounded-xl text-xs font-semibold">
+                    <option value="400">Regular (400)</option>
+                    <option value="600">Semi-Negrita (600)</option>
+                    <option value="700" selected>Negrita Oficial (700)</option>
+                    <option value="800">Extra-Negrita (800)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 items-end">
+                <button type="button" id="btnFontBold" class="py-2 rounded-xl bg-emerald-400/20 border border-emerald-400 text-emerald-300 text-xs font-bold transition">
+                  Negrita (B)
+                </button>
+                <button type="button" id="btnFontItalic" class="py-2 rounded-xl studio-input opacity-75 text-xs italic transition">
+                  Cursiva (I)
+                </button>
+                <div>
+                  <label for="numTextColor" class="block text-[10px] opacity-80 mb-1">Color Texto</label>
+                  <div class="flex items-center gap-1.5 studio-input px-2 py-1 rounded-xl">
+                    <input type="color" id="numTextColor" value="#34D399" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0" />
+                    <span id="numTextColorHex" class="text-[10px] font-mono">#34D399</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="opacity-80">Tamaño</span>
+                    <span id="numFontSizeVal" class="font-mono text-emerald-300 font-bold">13 pt</span>
+                  </div>
+                  <input type="range" id="numFontSize" min="8" max="36" value="13" class="w-full accent-emerald-400" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="opacity-80">Espaciado Letras</span>
+                    <span id="numLetterSpacingVal" class="font-mono text-emerald-300 font-bold">0.5 pt</span>
+                  </div>
+                  <input type="range" id="numLetterSpacing" min="0" max="6" step="0.5" value="0.5" class="w-full accent-emerald-400" />
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Escudo de Contraste Anti-Pérdida -->
+          <details open class="studio-accordion rounded-2xl glass-card p-3.5 space-y-3">
+            <summary class="flex items-center justify-between font-extrabold text-xs uppercase tracking-wider text-amber-300">
+              <span>Escudo de Contraste (Anti-Pérdida)</span>
+              <div onclick="event.stopPropagation()">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold">
+                  <input type="checkbox" id="numBgEnabled" checked class="accent-emerald-400 w-4 h-4 rounded" />
+                  <span>Activo</span>
+                </label>
+              </div>
+            </summary>
+
+            <div id="bgControlsGroup" class="pt-2 space-y-3 transition-opacity">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="numBgColor" class="block text-[11px] opacity-80 mb-1">Color de Fondo</label>
+                  <div class="flex items-center gap-2 studio-input px-2.5 py-1.5 rounded-xl">
+                    <input type="color" id="numBgColor" value="#090D16" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
+                    <span id="numBgColorHex" class="text-[11px] font-mono">#090D16</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="opacity-80">Opacidad Fondo</span>
+                    <span id="numBgOpacityVal" class="font-mono text-emerald-300 font-bold">94%</span>
+                  </div>
+                  <input type="range" id="numBgOpacity" min="15" max="100" value="94" class="w-full accent-emerald-400 mt-2" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label for="numBorderColor" class="block text-[10.5px] opacity-80 mb-1">Color Borde</label>
+                  <input type="color" id="numBorderColor" value="#34D399" class="studio-input w-full h-8 p-1 rounded-xl cursor-pointer" />
+                </div>
+                <div>
+                  <label for="numBorderWidth" class="block text-[10.5px] opacity-80 mb-1">Grosor Borde</label>
+                  <input type="number" id="numBorderWidth" value="1" min="0" max="5" step="0.5" class="studio-input w-full h-8 px-2 rounded-xl text-xs font-bold" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10.5px] mb-1">
+                    <span class="opacity-80">Redondeo</span>
+                    <span id="numBorderRadiusVal" class="font-mono text-emerald-300">6 pt</span>
+                  </div>
+                  <input type="range" id="numBorderRadius" min="0" max="20" value="6" class="w-full accent-emerald-400 mt-1.5" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="opacity-80">Relleno Lateral (X)</span>
+                    <span id="numPadXVal" class="font-mono text-emerald-300 font-bold">10 pt</span>
+                  </div>
+                  <input type="range" id="numPadX" min="2" max="28" value="10" class="w-full accent-emerald-400" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="opacity-80">Relleno Vertical (Y)</span>
+                    <span id="numPadYVal" class="font-mono text-emerald-300 font-bold">5 pt</span>
+                  </div>
+                  <input type="range" id="numPadY" min="2" max="20" value="5" class="w-full accent-emerald-400" />
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PESTAÑA 3: FIRMA DIGITALIZADA Y SELLO INSTITUCIONAL (PNG HD)    -->
+        <!-- =============================================================== -->
+        <div id="tab-firmas" class="tab-panel hidden space-y-3">
+
+          <!-- Bloque Firma Digitalizada -->
+          <details open class="studio-accordion rounded-2xl glass-card p-3.5 space-y-3">
+            <summary class="flex items-center justify-between font-extrabold text-xs uppercase tracking-wider text-emerald-400">
+              <span>1. Firma Digitalizada (PNG)</span>
+              <div onclick="event.stopPropagation()">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold">
+                  <input type="checkbox" id="sigEnabled" checked class="accent-emerald-400 w-4 h-4 rounded" />
+                  <span>Estampar</span>
+                </label>
+              </div>
+            </summary>
+
+            <div class="pt-2 space-y-2.5">
+              <input type="file" id="sigFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btnUploadSig" class="btn-luminous py-2 px-3 rounded-xl bg-emerald-400/20 border border-emerald-400/60 text-emerald-300 text-xs font-extrabold">
+                  Subir Firma PNG
+                </button>
+                <button type="button" id="btnSampleSig" class="btn-luminous py-2 px-3 rounded-xl studio-input text-xs font-bold">
+                  Firma Muestra
+                </button>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs cursor-pointer">
+                <input type="checkbox" id="sigRemoveWhite" class="accent-emerald-400 rounded" />
+                <span>Quita-Fondo Blanco Mágico (para firmas escaneadas)</span>
+              </label>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="sigAnchor" class="block text-[10.5px] opacity-80 mb-1">Ubicación</label>
+                  <select id="sigAnchor" class="studio-input w-full px-2 py-1.5 rounded-xl text-xs">
+                    <option value="bottom-left" selected>Inferior Izquierda</option>
+                    <option value="bottom-center">Inferior Centro</option>
+                    <option value="bottom-right">Inferior Derecha</option>
+                    <option value="top-left">Superior Izquierda</option>
+                    <option value="top-right">Superior Derecha</option>
+                    <option value="middle-center">Centro de Hoja</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="sigPageRule" class="block text-[10.5px] opacity-80 mb-1">Hojas a Firmar</label>
+                  <select id="sigPageRule" class="studio-input w-full px-2 py-1.5 rounded-xl text-xs">
+                    <option value="all" selected>Todas las hojas</option>
+                    <option value="skip_first">Omitir carátula</option>
+                    <option value="last_only">Solo última hoja</option>
+                    <option value="odd">Solo impares</option>
+                    <option value="even">Solo pares</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1">
+                    <span>Ancho</span>
+                    <span id="sigWidthVal" class="font-mono text-emerald-300">120pt</span>
+                  </div>
+                  <input type="range" id="sigWidth" min="40" max="280" value="120" class="w-full accent-emerald-400" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1">
+                    <span>Opacidad</span>
+                    <span id="sigOpacityVal" class="font-mono text-emerald-300">95%</span>
+                  </div>
+                  <input type="range" id="sigOpacity" min="20" max="100" value="95" class="w-full accent-emerald-400" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1">
+                    <span>Ángulo</span>
+                    <span id="sigRotationVal" class="font-mono text-emerald-300">0°</span>
+                  </div>
+                  <input type="range" id="sigRotation" min="-45" max="45" value="0" class="w-full accent-emerald-400" />
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Bloque Sello Institucional -->
+          <details open class="studio-accordion rounded-2xl glass-card p-3.5 space-y-3">
+            <summary class="flex items-center justify-between font-extrabold text-xs uppercase tracking-wider text-sky-300">
+              <span>2. Sello Institucional / Post-Firma</span>
+              <div onclick="event.stopPropagation()">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold">
+                  <input type="checkbox" id="stampEnabled" checked class="accent-emerald-400 w-4 h-4 rounded" />
+                  <span>Estampar</span>
+                </label>
+              </div>
+            </summary>
+
+            <div class="pt-2 space-y-2.5">
+              <input type="file" id="stampFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btnUploadStamp" class="btn-luminous py-2 px-3 rounded-xl bg-sky-500/20 border border-sky-400/60 text-sky-200 text-xs font-extrabold">
+                  Subir Sello PNG
+                </button>
+                <button type="button" id="btnSampleStamp" class="btn-luminous py-2 px-3 rounded-xl studio-input text-xs font-bold">
+                  Sello Muestra
+                </button>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs cursor-pointer">
+                <input type="checkbox" id="stampRemoveWhite" class="accent-emerald-400 rounded" />
+                <span>Quita-Fondo Blanco Mágico (para sellos escaneados)</span>
+              </label>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="stampAnchor" class="block text-[10.5px] opacity-80 mb-1">Ubicación</label>
+                  <select id="stampAnchor" class="studio-input w-full px-2 py-1.5 rounded-xl text-xs">
+                    <option value="bottom-center" selected>Inferior Centro</option>
+                    <option value="bottom-right">Inferior Derecha</option>
+                    <option value="bottom-left">Inferior Izquierda</option>
+                    <option value="top-right">Superior Derecha</option>
+                    <option value="top-left">Superior Izquierda</option>
+                    <option value="middle-center">Centro de Hoja</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="stampPageRule" class="block text-[10.5px] opacity-80 mb-1">Hojas a Sellar</label>
+                  <select id="stampPageRule" class="studio-input w-full px-2 py-1.5 rounded-xl text-xs">
+                    <option value="all" selected>Todas las hojas</option>
+                    <option value="skip_first">Omitir carátula</option>
+                    <option value="last_only">Solo última hoja</option>
+                    <option value="odd">Solo impares</option>
+                    <option value="even">Solo pares</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1">
+                    <span>Tamaño</span>
+                    <span id="stampWidthVal" class="font-mono text-sky-300">95pt</span>
+                  </div>
+                  <input type="range" id="stampWidth" min="40" max="240" value="95" class="w-full accent-sky-400" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1">
+                    <span>Opacidad</span>
+                    <span id="stampOpacityVal" class="font-mono text-sky-300">90%</span>
+                  </div>
+                  <input type="range" id="stampOpacity" min="20" max="100" value="90" class="w-full accent-sky-400" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[10px] mb-1">
+                    <span>Ángulo</span>
+                    <span id="stampRotationVal" class="font-mono text-sky-300">-6°</span>
+                  </div>
+                  <input type="range" id="stampRotation" min="-45" max="45" value="-6" class="w-full accent-sky-400" />
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- ÁREA DERECHA: VISOR INTERACTIVO EN ALTA DEFINICIÓN                    -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 flex flex-col overflow-hidden relative">
+
+      <!-- Barra de Herramientas del Visor (Estática y Armoniosa) -->
+      <div class="px-3 sm:px-5 py-2 glass-sidebar border-b flex items-center justify-between gap-2 flex-wrap">
+        <!-- Navegación de Hojas -->
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnFirstPage" title="Primera hoja" class="btn-luminous px-2 py-1.5 rounded-lg studio-input text-xs font-bold">⏮</button>
+          <button type="button" id="btnPrevPage" title="Hoja anterior" class="btn-luminous px-2.5 py-1.5 rounded-lg studio-input text-xs font-bold">◀</button>
+          <span class="px-3 py-1 rounded-lg studio-input text-xs font-mono font-bold">
+            Hoja <span id="currentPageNum" class="text-emerald-300">1</span> / <span id="totalPagesNum">1</span>
+          </span>
+          <button type="button" id="btnNextPage" title="Hoja siguiente" class="btn-luminous px-2.5 py-1.5 rounded-lg studio-input text-xs font-bold">▶</button>
+          <button type="button" id="btnLastPage" title="Última hoja" class="btn-luminous px-2 py-1.5 rounded-lg studio-input text-xs font-bold">⏭</button>
+
+          <!-- Indicador compacto del folio calculado o hoja separadora en blanco -->
+          <span id="previewComputedTag" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-400/15 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold">
+            Folio: 01
+          </span>
+        </div>
+
+        <!-- Herramientas de Orientación y Zoom -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="fileNameBadge" class="hidden lg:inline-block max-w-[180px] truncate px-2.5 py-1 rounded-lg studio-input text-[11px] opacity-80">
+            Expediente_Demo_Mixto.pdf
+          </span>
+
+          <button
+            type="button"
+            id="btnAutoAlignOrientation"
+            title="Uniformizar hojas giradas 90°/270° con la orientación principal del expediente"
+            class="btn-luminous px-2.5 py-1.5 rounded-lg studio-input text-[11px] font-bold text-amber-300"
+          >
+            Uniformizar Hojas
+          </button>
+
+          <button
+            type="button"
+            id="btnRotatePage"
+            title="Girar esta hoja 90° conservando la misma altura visual"
+            class="btn-luminous px-2.5 py-1.5 rounded-lg studio-input text-[11px] font-bold text-sky-300"
+          >
+            ↻ 90°
+          </button>
+
+          <div class="flex items-center gap-1 px-1.5 py-1 rounded-lg studio-input">
+            <button type="button" id="btnZoomOut" class="px-1.5 text-xs font-bold hover:text-emerald-300">−</button>
+            <span id="zoomLevelText" class="text-[11px] font-mono w-10 text-center">100%</span>
+            <button type="button" id="btnZoomIn" class="px-1.5 text-xs font-bold hover:text-emerald-300">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lienzo Scrolleable de Vista Previa (Sin Saltos ni Desplazamientos) -->
+      <div id="previewScrollArea" class="flex-1 overflow-auto canvas-stage-grid p-6 sm:p-10 flex items-start justify-center">
+        <div id="pageStageContainer" class="relative bg-white shadow-2xl rounded-sm overflow-hidden transition-shadow duration-300" style="width: 595px; height: 842px;">
+          <!-- Canvas HD donde PDF.js renderiza la hoja -->
+          <canvas id="pdfRenderCanvas" class="block w-full h-full"></canvas>
+
+          <!-- Capa Interactiva de Elementos (Arrastrables) -->
+          <div id="overlayLayer" class="absolute inset-0 overflow-hidden">
+            <!-- Escudo y Texto de Numeración en Vivo -->
+            <div
+              id="numOverlay"
+              class="draggable-overlay absolute flex items-center justify-center whitespace-nowrap"
+              style="top: 24px; right: 28px;"
+            >
+              <span id="numOverlayText">01</span>
+            </div>
+
+            <!-- Firma Digitalizada en Vivo -->
+            <div id="sigOverlay" class="draggable-overlay absolute hidden">
+              <img id="sigOverlayImg" alt="Firma" class="w-full h-full object-contain pointer-events-none" />
+            </div>
+
+            <!-- Sello Institucional en Vivo -->
+            <div id="stampOverlay" class="draggable-overlay absolute hidden">
+              <img id="stampOverlayImg" alt="Sello" class="w-full h-full object-contain pointer-events-none" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cápsula Flotante de Navegación Rápida (Arriba / Abajo / Extremos) -->
+      <div class="fixed bottom-5 right-5 z-30 flex items-center gap-1.5 p-1.5 rounded-2xl glass-sidebar border shadow-2xl">
+        <button type="button" id="btnFloatScrollTop" title="Subir al inicio de la hoja" class="btn-luminous px-2.5 py-1.5 rounded-xl studio-input text-xs font-bold text-emerald-300">
+          ↑ Arriba
+        </button>
+        <button type="button" id="btnFloatScrollBottom" title="Bajar al pie de la hoja" class="btn-luminous px-2.5 py-1.5 rounded-xl studio-input text-xs font-bold text-sky-300">
+          ↓ Abajo
+        </button>
+        <button type="button" id="btnFloatFirstPage" title="Ir a primera hoja" class="btn-luminous px-2 py-1.5 rounded-xl studio-input text-xs font-bold">
+          ⏮
+        </button>
+        <button type="button" id="btnFloatLastPage" title="Ir a última hoja" class="btn-luminous px-2 py-1.5 rounded-xl studio-input text-xs font-bold">
+          ⏭
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: IDENTIDAD (USUARIO/CONSTRUCTORA), PERFILES Y GOOGLE DRIVE      -->
+  <!-- ===================================================================== -->
+  <div id="workspaceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-md">
+    <div class="glass-sidebar border border-white/15 rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+
+      <!-- Cabecera del Modal -->
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center text-slate-950 font-extrabold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold">Cuenta, Marca de Obra y Respaldo Google Drive</h2>
+            <p class="text-[11px] opacity-75">Personaliza tu identidad, gestiona perfiles y sincroniza sin servidores</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseWorkspaceModal" class="p-2 rounded-xl glass-card hover:border-rose-400/60 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Contenido Scrolleable -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+        <!-- BLOQUE 1: IDENTIDAD PERSONALIZABLE (USUARIO / CONSTRUCTORA / OBRA) -->
+        <div class="p-4 rounded-2xl glass-card space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">1. Identidad del Espacio (Usuario o Empresa)</span>
+            <span id="accountBadgeStatus" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-500/20 border border-white/15">Modo Local</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <!-- Avatar Editable -->
+            <div class="flex flex-col items-center gap-2 shrink-0">
+              <div class="relative">
+                <img id="modalAvatarImg" alt="Foto Perfil" referrerpolicy="no-referrer" class="w-20 h-20 rounded-2xl object-cover ring-2 ring-emerald-400/70 bg-slate-800 hidden" />
+                <div id="modalAvatarFallback" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 via-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-2xl flex items-center justify-center shadow-lg">
+                  U
+                </div>
+              </div>
+              <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              <div class="flex items-center gap-1">
+                <button type="button" id="btnChangeAvatar" class="btn-luminous px-2.5 py-1 rounded-lg studio-input text-[10.5px] font-bold text-emerald-300">
+                  Cambiar Foto/Logo
+                </button>
+                <button type="button" id="btnRestoreGoogleAvatar" class="hidden px-2 py-1 rounded-lg studio-input text-[10.5px] opacity-80 hover:opacity-100" title="Restaurar foto original de Google">
+                  ↺ Google
+                </button>
+              </div>
+            </div>
+
+            <!-- Nombre Editable (Persona / Constructora / Obra) -->
+            <div class="flex-1 w-full space-y-2.5">
+              <div>
+                <label for="wsDisplayNameInput" class="block text-[11px] opacity-80 mb-1">Nombre Visible (Tu nombre, Constructora u Obra)</label>
+                <input
+                  type="text"
+                  id="wsDisplayNameInput"
+                  placeholder="Ej: Constructora Los Andes S.A.C. / Ing. Carlos"
+                  class="studio-input w-full px-3 py-2 rounded-xl text-xs font-bold"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="wsSubtitleInput" class="block text-[11px] opacity-80 mb-1">Área / Proyecto / Cargo</label>
+                  <input
+                    type="text"
+                    id="wsSubtitleInput"
+                    placeholder="Ej: Residencia de Obra • Licitaciones"
+                    class="studio-input w-full px-3 py-1.5 rounded-xl text-xs"
+                  />
+                </div>
+                <div class="flex flex-col justify-end">
+                  <button type="button" id="btnSaveWorkspaceIdentity" class="btn-luminous w-full py-2 px-3 rounded-xl bg-emerald-400/20 border border-emerald-400/60 text-emerald-300 text-xs font-bold">
+                    Guardar Identidad
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE 2: CONEXIÓN GOOGLE 1-CLIC & BÓVEDA GOOGLE DRIVE -->
+        <div class="p-4 rounded-2xl glass-card space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">2. Vinculación Google & Respaldo en Drive</span>
+            <span class="text-[10px] font-mono opacity-75">Permiso seguro: solo carpeta de la app</span>
+          </div>
+
+          <!-- Panel cuando NO hay sesión activa -->
+          <div id="googleLoggedOutPanel" class="space-y-3">
+            <p class="text-[11px] opacity-80 leading-relaxed">
+              Inicia sesión con tu cuenta de Google para extraer tu foto y nombre automáticamente, sincronizar tus perfiles entre dispositivos y guardar tus expedientes HD directo en tu <strong>Google Drive</strong>.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                id="btnGoogleSignIn"
+                class="btn-luminous inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow-lg"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                </svg>
+                <span>Continuar con Google</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnGoogleDemoLogin"
+                class="btn-luminous inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl studio-input text-xs font-bold text-amber-300"
+              >
+                <span>Probar Sesión Demo (Vista Previa)</span>
+              </button>
+            </div>
+
+            <!-- Configuración rápida del Client ID de Google Cloud -->
+            <details class="rounded-xl studio-input p-2.5 text-xs">
+              <summary class="cursor-pointer font-semibold text-[11px] text-emerald-300 select-none">
+                ✓ Google OAuth Client ID configurado (Listo para conectar)
+              </summary>
+              <div class="mt-2 space-y-2">
+                <p class="text-[10.5px] opacity-75">
+                  Tu <strong>Client ID</strong> ya está vinculado (<code class="text-emerald-300">.apps.googleusercontent.com</code>). Al desplegar en Cloudflare Pages, copia tu dominio HTTPS y agrégalo en Google Cloud Console:
+                </p>
+                <div class="flex items-center gap-2 p-2 rounded-lg bg-black/25 border border-white/10">
+                  <span id="currentOriginDisplay" class="flex-1 text-[10.5px] font-mono text-sky-300 truncate">https://...</span>
+                  <button type="button" id="btnCopyCurrentOrigin" class="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold shrink-0">
+                    Copiar URL
+                  </button>
+                </div>
+                <div class="flex gap-2">
+                  <input
+                    type="text"
+                    id="googleClientIdInput"
+                    value="867405440811-ca28pseltefm44kfhrsl930pfgfk6njb.apps.googleusercontent.com"
+                    placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com"
+                    class="studio-input flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono"
+                  />
+                  <button type="button" id="btnSaveGoogleClientId" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[11px] font-bold">
+                    Guardar ID
+                  </button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Panel cuando SÍ hay sesión activa (Real o Demo) -->
+          <div id="googleLoggedInPanel" class="hidden space-y-3">
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl studio-input">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-emerald-300 truncate" id="googleConnectedEmail">usuario@gmail.com</div>
+                <div class="text-[10.5px] opacity-75" id="googleSyncTimestamp">Sincronizado con carpeta "Folio Studio Pro HD"</div>
+              </div>
+              <button type="button" id="btnGoogleSignOut" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-400/40 text-rose-300 text-[11px] font-bold shrink-0">
+                Desconectar
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" id="btnDriveBackupProfiles" class="btn-luminous p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/45 text-emerald-200 text-xs font-bold text-center">
+                ☁ Respaldar Perfiles
+              </button>
+              <button type="button" id="btnDriveRestoreProfiles" class="btn-luminous p-2.5 rounded-xl studio-input text-xs font-bold text-center">
+                ↓ Restaurar de Drive
+              </button>
+              <button type="button" id="btnDriveUploadCurrentPdf" class="btn-luminous p-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-bold text-center">
+                📄 Guardar PDF en Drive
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE 3: PERFILES / ESTACIONES DE TRABAJO PREDETERMINADAS -->
+        <div class="p-4 rounded-2xl glass-card space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">3. Perfiles Predeterminados (Estaciones de Trabajo)</span>
+            <button type="button" id="btnSaveActiveProfileChanges" class="btn-luminous px-2.5 py-1 rounded-lg bg-emerald-400/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold">
+              💾 Actualizar Perfil Actual
+            </button>
+          </div>
+
+          <p class="text-[11px] opacity-80">
+            Guarda combinaciones completas (foliado correlativo/regresivo, fuente, escudo, firma y sello) para cambiar entre tipos de expediente con 1 clic.
+          </p>
+
+          <!-- Crear nuevo perfil -->
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="newProfileNameInput"
+              placeholder="Nombre del nuevo perfil (ej: Valorización de Obra N° 1)"
+              class="studio-input flex-1 px-3 py-2 rounded-xl text-xs"
+            />
+            <button type="button" id="btnCreateNewProfile" class="btn-luminous px-3.5 py-2 rounded-xl bg-amber-400/20 border border-amber-400/60 text-amber-200 text-xs font-bold shrink-0">
+              + Crear Perfil
+            </button>
+          </div>
+
+          <!-- Lista de perfiles guardados -->
+          <div id="profilesModalList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de Notificaciones Toast (Sin alert()) -->
+  <div id="toastContainer" class="fixed bottom-24 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MOTOR DE RENDERIZADO HD, VECTORIZACIÓN PDF Y GOOGLE DRIVE BYOS        -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      const DEFAULT_GOOGLE_CLIENT_ID =
+        '867405440811-ca28pseltefm44kfhrsl930pfgfk6njb.apps.googleusercontent.com';
+
+      // =====================================================================
+      // ESTADO CENTRAL DE LA APLICACIÓN
+      // =====================================================================
+      const state = {
+        theme: 'aurora',
+        sidebarCollapsed: false,
+        basePdfBytes: null,
+        pdfBytes: null,
+        pdfDocProxy: null,
+        pdfFileName: 'Expediente_Demo_Mixto.pdf',
+        currentPage: 1,
+        totalPages: 1,
+        zoom: 1.0,
+        referenceVisualHeight: 640,
+        pageSizePt: { width: 595.28, height: 841.89 },
+        userPageRotations: {},
+        blankInserts: [],
+        composedPageMeta: {},
+        detectedFoliation: 'none',
+
+        // Identidad White-Label + Perfiles + Google Drive BYOS
+        workspace: {
+          displayName: 'Espacio Local',
+          subtitle: 'Personalizar / Drive',
+          avatarDataUrl: null,
+          googleAvatarUrl: null,
+          googleEmail: null,
+          authMode: 'local',
+          accessToken: null,
+          googleClientId: DEFAULT_GOOGLE_CLIENT_ID,
+          activeProfileId: 'prof_default_correlativo',
+          profiles: [],
+        },
+
+        // Configuración de Numeración
+        num: {
+          enabled: true,
+          direction: 'normal', // 'normal' (1->N) | 'inverse' (N->1)
+          formatPreset: '{nn}',
+          customTemplate: 'EXP. {nnn} / {tt}',
+          startNumber: 1,
+          skipFirst: false,
+          uniformBox: true,
+          autoScaleDigits: true,
+          pageRule: 'all',
+          customRange: '2-10',
+          anchor: 'top-right',
+          offsetX: 28,
+          offsetY: 24,
+          fontFamily: 'Montserrat',
+          fontWeight: 700,
+          bold: true,
+          italic: false,
+          fontSize: 13,
+          letterSpacing: 0.5,
+          textColor: '#34D399',
+          bgEnabled: true,
+          bgColor: '#090D16',
+          bgOpacity: 0.94,
+          borderColor: '#34D399',
+          borderWidth: 1,
+          borderRadius: 6,
+          padX: 10,
+          padY: 5,
+        },
+
+        // Configuración de Firma Digitalizada
+        sig: {
+          enabled: true,
+          rawDataUrl: null,
+          processedDataUrl: null,
+          processedBytes: null,
+          aspectRatio: 2.5,
+          removeWhite: false,
+          anchor: 'bottom-left',
+          offsetX: 36,
+          offsetY: 36,
+          width: 120,
+          opacity: 0.95,
+          rotation: 0,
+          pageRule: 'all',
+          customRange: '1-5',
+        },
+
+        // Configuración de Sello Institucional
+        stamp: {
+          enabled: true,
+          rawDataUrl: null,
+          processedDataUrl: null,
+          processedBytes: null,
+          aspectRatio: 1.0,
+          removeWhite: false,
+          anchor: 'bottom-center',
+          offsetX: 0,
+          offsetY: 30,
+          width: 95,
+          opacity: 0.9,
+          rotation: -6,
+          pageRule: 'all',
+          customRange: '1-5',
+        },
+      };
+
+      // =====================================================================
+      // REFERENCIAS DOM
+      // =====================================================================
+      const els = {
+        btnToggleSidebar: document.getElementById('btnToggleSidebar'),
+        controlSidebar: document.getElementById('controlSidebar'),
+        btnLoadDemo: document.getElementById('btnLoadDemo'),
+        btnImportPdf: document.getElementById('btnImportPdf'),
+        pdfFileInput: document.getElementById('pdfFileInput'),
+        btnExportPdf: document.getElementById('btnExportPdf'),
+        btnExportLabel: document.getElementById('btnExportLabel'),
+
+        // Identidad, Perfiles y Google Drive
+        quickProfileSelect: document.getElementById('quickProfileSelect'),
+        btnOpenWorkspaceModal: document.getElementById('btnOpenWorkspaceModal'),
+        headerAvatarImg: document.getElementById('headerAvatarImg'),
+        headerAvatarFallback: document.getElementById('headerAvatarFallback'),
+        headerCloudDot: document.getElementById('headerCloudDot'),
+        headerWorkspaceName: document.getElementById('headerWorkspaceName'),
+        headerWorkspaceSub: document.getElementById('headerWorkspaceSub'),
+        workspaceModal: document.getElementById('workspaceModal'),
+        btnCloseWorkspaceModal: document.getElementById('btnCloseWorkspaceModal'),
+        accountBadgeStatus: document.getElementById('accountBadgeStatus'),
+        modalAvatarImg: document.getElementById('modalAvatarImg'),
+        modalAvatarFallback: document.getElementById('modalAvatarFallback'),
+        avatarFileInput: document.getElementById('avatarFileInput'),
+        btnChangeAvatar: document.getElementById('btnChangeAvatar'),
+        btnRestoreGoogleAvatar: document.getElementById('btnRestoreGoogleAvatar'),
+        wsDisplayNameInput: document.getElementById('wsDisplayNameInput'),
+        wsSubtitleInput: document.getElementById('wsSubtitleInput'),
+        btnSaveWorkspaceIdentity: document.getElementById('btnSaveWorkspaceIdentity'),
+        googleLoggedOutPanel: document.getElementById('googleLoggedOutPanel'),
+        googleLoggedInPanel: document.getElementById('googleLoggedInPanel'),
+        btnGoogleSignIn: document.getElementById('btnGoogleSignIn'),
+        btnGoogleDemoLogin: document.getElementById('btnGoogleDemoLogin'),
+        googleClientIdInput: document.getElementById('googleClientIdInput'),
+        btnSaveGoogleClientId: document.getElementById('btnSaveGoogleClientId'),
+        currentOriginDisplay: document.getElementById('currentOriginDisplay'),
+        btnCopyCurrentOrigin: document.getElementById('btnCopyCurrentOrigin'),
+        googleConnectedEmail: document.getElementById('googleConnectedEmail'),
+        googleSyncTimestamp: document.getElementById('googleSyncTimestamp'),
+        btnGoogleSignOut: document.getElementById('btnGoogleSignOut'),
+        btnDriveBackupProfiles: document.getElementById('btnDriveBackupProfiles'),
+        btnDriveRestoreProfiles: document.getElementById('btnDriveRestoreProfiles'),
+        btnDriveUploadCurrentPdf: document.getElementById('btnDriveUploadCurrentPdf'),
+        btnSaveActiveProfileChanges: document.getElementById('btnSaveActiveProfileChanges'),
+        newProfileNameInput: document.getElementById('newProfileNameInput'),
+        btnCreateNewProfile: document.getElementById('btnCreateNewProfile'),
+        profilesModalList: document.getElementById('profilesModalList'),
+
+        // Tab 1: Foliado
+        numEnabled: document.getElementById('numEnabled'),
+        detectedFoliationBadge: document.getElementById('detectedFoliationBadge'),
+        detectedFoliationText: document.getElementById('detectedFoliationText'),
+        btnDirNormal: document.getElementById('btnDirNormal'),
+        btnDirInverse: document.getElementById('btnDirInverse'),
+        numFormatPreset: document.getElementById('numFormatPreset'),
+        customTemplateWrap: document.getElementById('customTemplateWrap'),
+        numCustomTemplate: document.getElementById('numCustomTemplate'),
+        numStart: document.getElementById('numStart'),
+        numPageRule: document.getElementById('numPageRule'),
+        numCustomRangeWrap: document.getElementById('numCustomRangeWrap'),
+        numCustomRange: document.getElementById('numCustomRange'),
+        numSkipFirst: document.getElementById('numSkipFirst'),
+        numUniformBox: document.getElementById('numUniformBox'),
+        numAutoScaleDigits: document.getElementById('numAutoScaleDigits'),
+        a4DimLabel: document.getElementById('a4DimLabel'),
+        btnA4Portrait: document.getElementById('btnA4Portrait'),
+        btnA4Landscape: document.getElementById('btnA4Landscape'),
+        a4SheetMockup: document.getElementById('a4SheetMockup'),
+        numAnchorGrid: document.getElementById('numAnchorGrid'),
+        numOffsetX: document.getElementById('numOffsetX'),
+        numOffsetXVal: document.getElementById('numOffsetXVal'),
+        numOffsetY: document.getElementById('numOffsetY'),
+        numOffsetYVal: document.getElementById('numOffsetYVal'),
+
+        // Hojas en Blanco
+        blankInsertTitle: document.getElementById('blankInsertTitle'),
+        blankInsertCount: document.getElementById('blankInsertCount'),
+        blankInsertMode: document.getElementById('blankInsertMode'),
+        blankTargetPageWrap: document.getElementById('blankTargetPageWrap'),
+        blankInsertTargetPage: document.getElementById('blankInsertTargetPage'),
+        btnAddBlankInsert: document.getElementById('btnAddBlankInsert'),
+        blankInsertsList: document.getElementById('blankInsertsList'),
+
+        // Tab 2: Estilo y Escudo
+        numFontFamily: document.getElementById('numFontFamily'),
+        numFontWeight: document.getElementById('numFontWeight'),
+        btnFontBold: document.getElementById('btnFontBold'),
+        btnFontItalic: document.getElementById('btnFontItalic'),
+        numTextColor: document.getElementById('numTextColor'),
+        numTextColorHex: document.getElementById('numTextColorHex'),
+        numFontSize: document.getElementById('numFontSize'),
+        numFontSizeVal: document.getElementById('numFontSizeVal'),
+        numLetterSpacing: document.getElementById('numLetterSpacing'),
+        numLetterSpacingVal: document.getElementById('numLetterSpacingVal'),
+        numBgEnabled: document.getElementById('numBgEnabled'),
+        bgControlsGroup: document.getElementById('bgControlsGroup'),
+        numBgColor: document.getElementById('numBgColor'),
+        numBgColorHex: document.getElementById('numBgColorHex'),
+        numBgOpacity: document.getElementById('numBgOpacity'),
+        numBgOpacityVal: document.getElementById('numBgOpacityVal'),
+        numBorderColor: document.getElementById('numBorderColor'),
+        numBorderWidth: document.getElementById('numBorderWidth'),
+        numBorderRadius: document.getElementById('numBorderRadius'),
+        numBorderRadiusVal: document.getElementById('numBorderRadiusVal'),
+        numPadX: document.getElementById('numPadX'),
+        numPadXVal: document.getElementById('numPadXVal'),
+        numPadY: document.getElementById('numPadY'),
+        numPadYVal: document.getElementById('numPadYVal'),
+
+        // Tab 3: Firma y Sello
+        sigEnabled: document.getElementById('sigEnabled'),
+        sigFileInput: document.getElementById('sigFileInput'),
+        btnUploadSig: document.getElementById('btnUploadSig'),
+        btnSampleSig: document.getElementById('btnSampleSig'),
+        sigRemoveWhite: document.getElementById('sigRemoveWhite'),
+        sigAnchor: document.getElementById('sigAnchor'),
+        sigPageRule: document.getElementById('sigPageRule'),
+        sigWidth: document.getElementById('sigWidth'),
+        sigWidthVal: document.getElementById('sigWidthVal'),
+        sigOpacity: document.getElementById('sigOpacity'),
+        sigOpacityVal: document.getElementById('sigOpacityVal'),
+        sigRotation: document.getElementById('sigRotation'),
+        sigRotationVal: document.getElementById('sigRotationVal'),
+
+        stampEnabled: document.getElementById('stampEnabled'),
+        stampFileInput: document.getElementById('stampFileInput'),
+        btnUploadStamp: document.getElementById('btnUploadStamp'),
+        btnSampleStamp: document.getElementById('btnSampleStamp'),
+        stampRemoveWhite: document.getElementById('stampRemoveWhite'),
+        stampAnchor: document.getElementById('stampAnchor'),
+        stampPageRule: document.getElementById('stampPageRule'),
+        stampWidth: document.getElementById('stampWidth'),
+        stampWidthVal: document.getElementById('stampWidthVal'),
+        stampOpacity: document.getElementById('stampOpacity'),
+        stampOpacityVal: document.getElementById('stampOpacityVal'),
+        stampRotation: document.getElementById('stampRotation'),
+        stampRotationVal: document.getElementById('stampRotationVal'),
+
+        // Visor
+        btnFirstPage: document.getElementById('btnFirstPage'),
+        btnPrevPage: document.getElementById('btnPrevPage'),
+        currentPageNum: document.getElementById('currentPageNum'),
+        totalPagesNum: document.getElementById('totalPagesNum'),
+        btnNextPage: document.getElementById('btnNextPage'),
+        btnLastPage: document.getElementById('btnLastPage'),
+        previewComputedTag: document.getElementById('previewComputedTag'),
+        fileNameBadge: document.getElementById('fileNameBadge'),
+        btnAutoAlignOrientation: document.getElementById('btnAutoAlignOrientation'),
+        btnRotatePage: document.getElementById('btnRotatePage'),
+        btnZoomOut: document.getElementById('btnZoomOut'),
+        zoomLevelText: document.getElementById('zoomLevelText'),
+        btnZoomIn: document.getElementById('btnZoomIn'),
+        previewScrollArea: document.getElementById('previewScrollArea'),
+        pageStageContainer: document.getElementById('pageStageContainer'),
+        pdfRenderCanvas: document.getElementById('pdfRenderCanvas'),
+        overlayLayer: document.getElementById('overlayLayer'),
+        numOverlay: document.getElementById('numOverlay'),
+        numOverlayText: document.getElementById('numOverlayText'),
+        sigOverlay: document.getElementById('sigOverlay'),
+        sigOverlayImg: document.getElementById('sigOverlayImg'),
+        stampOverlay: document.getElementById('stampOverlay'),
+        stampOverlayImg: document.getElementById('stampOverlayImg'),
+
+        // Cápsula Flotante
+        btnFloatScrollTop: document.getElementById('btnFloatScrollTop'),
+        btnFloatScrollBottom: document.getElementById('btnFloatScrollBottom'),
+        btnFloatFirstPage: document.getElementById('btnFloatFirstPage'),
+        btnFloatLastPage: document.getElementById('btnFloatLastPage'),
+      };
+
+      // =====================================================================
+      // NOTIFICACIONES TOAST (SIN ALERT / CONFIRM)
+      // =====================================================================
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-400/70 text-emerald-200',
+          warn: 'bg-amber-950/95 border-amber-400/70 text-amber-200',
+          error: 'bg-rose-950/95 border-rose-400/70 text-rose-200',
+          info: 'bg-slate-900/95 border-sky-400/60 text-sky-200',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-2xl text-xs font-bold backdrop-blur-md transition-all duration-300 ${
+          colors[type] || colors.info
+        }`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3400);
+      }
+
+      // =====================================================================
+      // UTILIDADES DE COLOR Y REGLAS DE PÁGINA
+      // =====================================================================
+      function hexToRgbNorm(hex) {
+        const clean = (hex || '#000000').replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+        const num = parseInt(full, 16) || 0;
+        return {
+          r: ((num >> 16) & 255) / 255,
+          g: ((num >> 8) & 255) / 255,
+          b: (num & 255) / 255,
+        };
+      }
+
+      function hexToRgbaCss(hex, alpha = 1) {
+        const clean = (hex || '#000000').replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+        const num = parseInt(full, 16) || 0;
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function parseCustomPageRange(rangeStr, totalPages) {
+        const set = new Set();
+        if (!rangeStr) return set;
+        const parts = rangeStr.split(',');
+        for (const raw of parts) {
+          const part = raw.trim();
+          if (!part) continue;
+          if (part.includes('-')) {
+            const [aStr, bStr] = part.split('-');
+            const a = Math.max(1, parseInt(aStr, 10) || 1);
+            const b = Math.min(totalPages, parseInt(bStr, 10) || totalPages);
+            for (let p = Math.min(a, b); p <= Math.max(a, b); p++) set.add(p);
+          } else {
+            const single = parseInt(part, 10);
+            if (single >= 1 && single <= totalPages) set.add(single);
+          }
+        }
+        return set;
+      }
+
+      function shouldApplyToPage(rule, pageIndex1, totalPages, customRangeStr = '') {
+        if (rule === 'all') return true;
+        if (rule === 'skip_first') return pageIndex1 > 1;
+        if (rule === 'last_only') return pageIndex1 === totalPages;
+        if (rule === 'odd') return pageIndex1 % 2 === 1;
+        if (rule === 'even') return pageIndex1 % 2 === 0;
+        if (rule === 'range') return parseCustomPageRange(customRangeStr, totalPages).has(pageIndex1);
+        return true;
+      }
+
+      // =====================================================================
+      // CÁLCULO DE FOLIACIÓN (CORRELATIVO / REGRESIVO + CEROS + AUTO-ESCALA)
+      // =====================================================================
+      function getEffectiveNumFontSize(totalPages) {
+        const base = Number(state.num.fontSize) || 13;
+        if (!state.num.autoScaleDigits) return base;
+        const maxFolio = (Number(state.num.startNumber) || 1) + totalPages - 1;
+        if (maxFolio >= 1000) return Math.max(8, Math.round(base * 0.84));
+        if (maxFolio >= 100) return Math.max(8, Math.round(base * 0.92));
+        return base;
+      }
+
+      function computePageNumberText(pageIndex1, totalPages) {
+        if (!state.num.enabled) return '';
+        if (state.num.skipFirst && pageIndex1 === 1) return '';
+        if (!shouldApplyToPage(state.num.pageRule, pageIndex1, totalPages, state.num.customRange)) {
+          return '';
+        }
+
+        const effectiveStart = state.num.skipFirst ? 2 : 1;
+        const countSpan = Math.max(1, totalPages - effectiveStart + 1);
+        const zeroBasedPos = pageIndex1 - effectiveStart;
+        const startVal = Number(state.num.startNumber) || 1;
+
+        const val =
+          state.num.direction === 'inverse'
+            ? startVal + (countSpan - 1 - zeroBasedPos)
+            : startVal + zeroBasedPos;
+
+        const totalEndVal = startVal + countSpan - 1;
+        const autoDigits = Math.max(2, String(totalEndVal).length);
+
+        const nStr = String(val);
+        const nnStr = String(val).padStart(2, '0');
+        const nnnStr = String(val).padStart(3, '0');
+        const nnnnStr = String(val).padStart(4, '0');
+        const autoStr = String(val).padStart(autoDigits, '0');
+
+        const totStr = String(totalEndVal);
+        const ttStr = String(totalEndVal).padStart(2, '0');
+
+        const tpl =
+          state.num.formatPreset === 'custom'
+            ? state.num.customTemplate || '{nn}'
+            : state.num.formatPreset;
+
+        return tpl
+          .replace(/\{nnnn\}/g, nnnnStr)
+          .replace(/\{nnn\}/g, nnnStr)
+          .replace(/\{nn\}/g, nnStr)
+          .replace(/\{auto\}/g, autoStr)
+          .replace(/\{n\}/g, nStr)
+          .replace(/\{total\}/g, totStr)
+          .replace(/\{tt\}/g, ttStr);
+      }
+
+      // =====================================================================
+      // GEOMETRÍA VECTORIAL NORMALIZADA (0° / 90° / 180° / 270° + CROPBOX)
+      // =====================================================================
+      function getTopLeftPt(visW, visH, elW, elH, anchor, offsetX, offsetY) {
+        let x = offsetX;
+        let y = offsetY;
+
+        if (anchor.endsWith('center')) {
+          x = (visW - elW) / 2 + offsetX;
+        } else if (anchor.endsWith('right')) {
+          x = visW - elW - offsetX;
+        }
+
+        if (anchor.startsWith('middle')) {
+          y = (visH - elH) / 2 + offsetY;
+        } else if (anchor.startsWith('bottom')) {
+          y = visH - elH - offsetY;
+        }
+
+        return { x, y };
+      }
+
+      function getNormalizedPageGeometry(page) {
+        const crop = page.getCropBox();
+        const rot = ((page.getRotation().angle || 0) % 360 + 360) % 360;
+        const isSwapped = rot === 90 || rot === 270;
+        return {
+          cropX: crop.x,
+          cropY: crop.y,
+          cropW: crop.width,
+          cropH: crop.height,
+          rot,
+          visW: isSwapped ? crop.height : crop.width,
+          visH: isSwapped ? crop.width : crop.height,
+        };
+      }
+
+      function visToRawPoint(vx, vy, geom) {
+        const { cropX, cropY, cropW, cropH, rot } = geom;
+        if (rot === 0) {
+          return { x: cropX + vx, y: cropY + (cropH - vy) };
+        }
+        if (rot === 90) {
+          return { x: cropX + vy, y: cropY + vx };
+        }
+        if (rot === 180) {
+          return { x: cropX + (cropW - vx), y: cropY + vy };
+        }
+        // rot === 270
+        return { x: cropX + (cropW - vy), y: cropY + (cropH - vx) };
+      }
+
+      function computeRawPlacement(visX, visY, elW, elH, userRotDeg, geom) {
+        const rawTL = visToRawPoint(visX, visY, geom);
+        const rawBL = visToRawPoint(visX, visY + elH, geom);
+        const pdfRotateDeg = (geom.rot + (userRotDeg || 0) + 360) % 360;
+        return { rawTL, rawBL, pdfRotateDeg };
+      }
+
+      function buildRoundedRectSvgPath(w, h, rInput) {
+        const r = Math.max(0, Math.min(rInput || 0, w / 2, h / 2));
+        if (r === 0) {
+          return `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z`;
+        }
+        return [
+          `M ${r} 0`,
+          `L ${w - r} 0`,
+          `Q ${w} 0 ${w} ${r}`,
+          `L ${w} ${h - r}`,
+          `Q ${w} ${h} ${w - r} ${h}`,
+          `L ${r} ${h}`,
+          `Q 0 ${h} 0 ${h - r}`,
+          `L 0 ${r}`,
+          `Q 0 0 ${r} 0`,
+          'Z',
+        ].join(' ');
+      }
+
+      // =====================================================================
+      // RESOLUCIÓN DE TIPOGRAFÍAS VECTORIALES HD (CON PESOS ESTÁTICOS REALES)
+      // =====================================================================
+      const GOOGLE_FONT_URLS = {
+        Montserrat: {
+          400: 'https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-400-normal.ttf',
+          600: 'https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-600-normal.ttf',
+          700: 'https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-700-normal.ttf',
+          800: 'https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-800-normal.ttf',
+          italic: 'https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-700-italic.ttf',
+        },
+        Inter: {
+          400: 'https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.ttf',
+          600: 'https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.ttf',
+          700: 'https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.ttf',
+          800: 'https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-800-normal.ttf',
+          italic: 'https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-italic.ttf',
+        },
+        'JetBrains Mono': {
+          400: 'https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-400-normal.ttf',
+          600: 'https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-600-normal.ttf',
+          700: 'https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-700-normal.ttf',
+          800: 'https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-800-normal.ttf',
+          italic: 'https://cdn.jsdelivr.net/fontsource/fonts/jetbrains-mono@latest/latin-700-italic.ttf',
+        },
+        Lora: {
+          400: 'https://cdn.jsdelivr.net/fontsource/fonts/lora@latest/latin-400-normal.ttf',
+          600: 'https://cdn.jsdelivr.net/fontsource/fonts/lora@latest/latin-600-normal.ttf',
+          700: 'https://cdn.jsdelivr.net/fontsource/fonts/lora@latest/latin-700-normal.ttf',
+          800: 'https://cdn.jsdelivr.net/fontsource/fonts/lora@latest/latin-700-normal.ttf',
+          italic: 'https://cdn.jsdelivr.net/fontsource/fonts/lora@latest/latin-700-italic.ttf',
+        },
+      };
+
+      const fontBytesCache = {};
+
+      async function resolveVectorFont(pdfDoc, StandardFonts) {
+        const fam = state.num.fontFamily;
+        const weight = state.num.bold ? Math.max(600, Number(state.num.fontWeight) || 700) : Number(state.num.fontWeight) || 400;
+        const italic = Boolean(state.num.italic);
+
+        if (GOOGLE_FONT_URLS[fam] && window.fontkit) {
+          try {
+            pdfDoc.registerFontkit(window.fontkit);
+            const variantKey = italic ? 'italic' : String(weight);
+            const url = GOOGLE_FONT_URLS[fam][variantKey] || GOOGLE_FONT_URLS[fam]['700'];
+            if (!fontBytesCache[url]) {
+              const resp = await fetch(url);
+              if (resp.ok) {
+                fontBytesCache[url] = await resp.arrayBuffer();
+              }
+            }
+            if (fontBytesCache[url]) {
+              return await pdfDoc.embedFont(fontBytesCache[url]);
+            }
+          } catch (e) {
+            console.warn('Usando fuente estándar de respaldo:', e);
+          }
+        }
+
+        const isBold = weight >= 600;
+        if (fam === 'TimesRoman' || fam === 'Lora') {
+          if (isBold && italic) return pdfDoc.embedFont(StandardFonts.TimesRomanBoldItalic);
+          if (isBold) return pdfDoc.embedFont(StandardFonts.TimesRomanBold);
+          if (italic) return pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
+          return pdfDoc.embedFont(StandardFonts.TimesRoman);
+        }
+        if (fam === 'Courier' || fam === 'JetBrains Mono') {
+          if (isBold && italic) return pdfDoc.embedFont(StandardFonts.CourierBoldOblique);
+          if (isBold) return pdfDoc.embedFont(StandardFonts.CourierBold);
+          if (italic) return pdfDoc.embedFont(StandardFonts.CourierOblique);
+          return pdfDoc.embedFont(StandardFonts.Courier);
+        }
+        if (isBold && italic) return pdfDoc.embedFont(StandardFonts.HelveticaBoldOblique);
+        if (isBold) return pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        if (italic) return pdfDoc.embedFont(StandardFonts.HelveticaOblique);
+        return pdfDoc.embedFont(StandardFonts.Helvetica);
+      }
+
+      function measureTrackedTextWidth(font, text, fontSize, spacing) {
+        if (!text) return 0;
+        const baseW = font.widthOfTextAtSize(text, fontSize);
+        return baseW + Math.max(0, text.length - 1) * (spacing || 0);
+      }
+
+      function drawTrackedText(page, text, startVisX, baselineVisY, font, fontSize, spacing, colorRgb, geom) {
+        const { degrees } = PDFLib;
+        if (!spacing || spacing <= 0) {
+          const rawPt = visToRawPoint(startVisX, baselineVisY, geom);
+          page.drawText(text, {
+            x: rawPt.x,
+            y: rawPt.y,
+            size: fontSize,
+            font,
+            color: colorRgb,
+            rotate: degrees(geom.rot),
+          });
+          return;
+        }
+        let cursorX = startVisX;
+        for (const ch of text) {
+          const rawPt = visToRawPoint(cursorX, baselineVisY, geom);
+          page.drawText(ch, {
+            x: rawPt.x,
+            y: rawPt.y,
+            size: fontSize,
+            font,
+            color: colorRgb,
+            rotate: degrees(geom.rot),
+          });
+          cursorX += font.widthOfTextAtSize(ch, fontSize) + spacing;
+        }
+      }
+
+      // =====================================================================
+      // PROCESAMIENTO DE IMÁGENES PNG (FIRMA Y SELLO + QUITA-FONDO MÁGICO)
+      // =====================================================================
+      async function processImageAsset(dataUrl, removeWhiteBg = false) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = async () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || img.width || 300;
+            canvas.height = img.naturalHeight || img.height || 120;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            if (removeWhiteBg) {
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const d = imgData.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const r = d[i];
+                const g = d[i + 1];
+                const b = d[i + 2];
+                if (r > 225 && g > 225 && b > 225) {
+                  d[i + 3] = 0;
+                } else if (r > 195 && g > 195 && b > 195) {
+                  const lum = (r + g + b) / 3;
+                  d[i + 3] = Math.round(d[i + 3] * ((255 - lum) / 60));
+                }
+              }
+              ctx.putImageData(imgData, 0, 0);
+            }
+
+            const processedDataUrl = canvas.toDataURL('image/png');
+            const resp = await fetch(processedDataUrl);
+            const processedBytes = new Uint8Array(await resp.arrayBuffer());
+            resolve({
+              processedDataUrl,
+              processedBytes,
+              aspectRatio: canvas.width / Math.max(1, canvas.height),
+            });
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      function createSampleSignatureDataUrl() {
+        const c = document.createElement('canvas');
+        c.width = 420;
+        c.height = 160;
+        const ctx = c.getContext('2d');
+        ctx.strokeStyle = '#0f294a';
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(35, 110);
+        ctx.bezierCurveTo(60, 20, 95, 25, 85, 115);
+        ctx.bezierCurveTo(105, 65, 130, 65, 135, 105);
+        ctx.bezierCurveTo(155, 45, 175, 45, 170, 108);
+        ctx.bezierCurveTo(200, 75, 235, 75, 255, 102);
+        ctx.bezierCurveTo(285, 60, 325, 85, 365, 92);
+        ctx.stroke();
+
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(45, 132);
+        ctx.quadraticCurveTo(210, 118, 375, 136);
+        ctx.stroke();
+        return c.toDataURL('image/png');
+      }
+
+      function createSampleStampDataUrl() {
+        const c = document.createElement('canvas');
+        c.width = 260;
+        c.height = 260;
+        const ctx = c.getContext('2d');
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.fillStyle = '#1d4ed8';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(130, 130, 114, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(130, 130, 98, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('DIRECCIÓN TÉCNICA', 130, 74);
+        ctx.fillText('EXPEDIENTE VERIFICADO', 130, 198);
+
+        ctx.fillRect(52, 104, 156, 50);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 20px monospace';
+        ctx.fillText('CONFORME HD', 130, 136);
+        return c.toDataURL('image/png');
+      }
+
+      // =====================================================================
+      // GENERADOR DE PDF DEMO MIXTO (BLANCO, OSCURO, FIRMA Y HOJA GIRADA 90°)
+      // =====================================================================
+      async function generateMixedDemoPdf() {
+        const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+        const doc = await PDFDocument.create();
+        const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+        const fontReg = await doc.embedFont(StandardFonts.Helvetica);
+
+        // Hoja 1: Carátula Blanca
+        const p1 = doc.addPage([595.28, 841.89]);
+        p1.drawRectangle({ x: 36, y: 36, width: 523, height: 770, borderColor: rgb(0.1, 0.25, 0.45), borderWidth: 2 });
+        p1.drawText('EXPEDIENTE TÉCNICO Y ADMINISTRATIVO', { x: 72, y: 720, size: 19, font: fontBold, color: rgb(0.08, 0.16, 0.3) });
+        p1.drawText('Hoja 01 — Fondo Claro (Prueba de Contraste, Firma y Sello)', { x: 72, y: 690, size: 12, font: fontReg, color: rgb(0.3, 0.35, 0.45) });
+
+        // Hoja 2: Fondo Oscuro / Plano Negativo (Prueba Anti-Pérdida)
+        const p2 = doc.addPage([595.28, 841.89]);
+        p2.drawRectangle({ x: 0, y: 0, width: 595.28, height: 841.89, color: rgb(0.06, 0.08, 0.12) });
+        p2.drawText('HOJA 02 — FONDO OSCURO / PLANO NEGATIVO', { x: 72, y: 720, size: 18, font: fontBold, color: rgb(0.95, 0.96, 0.98) });
+        p2.drawText('El Escudo de Contraste evita que el folio desaparezca sobre fondo negro.', { x: 72, y: 690, size: 11.5, font: fontReg, color: rgb(0.7, 0.85, 0.8) });
+
+        // Hoja 3: Documento de Conformidad
+        const p3 = doc.addPage([595.28, 841.89]);
+        p3.drawText('HOJA 03 — ACTA DE CONFORMIDAD Y LIQUIDACIÓN', { x: 72, y: 720, size: 17, font: fontBold, color: rgb(0.1, 0.12, 0.16) });
+        p3.drawText('Verifica el centrado simétrico en los 4 lados del folio y la nitidez vectorial.', { x: 72, y: 690, size: 11.5, font: fontReg, color: rgb(0.25, 0.3, 0.38) });
+
+        // Hoja 4: Anexo Girado 90°
+        const p4 = doc.addPage([595.28, 841.89]);
+        p4.setRotation(degrees(90));
+        p4.drawText('HOJA 04 — ANEXO CON ROTACIÓN INTERNA 90°', { x: 72, y: 720, size: 17, font: fontBold, color: rgb(0.15, 0.25, 0.45) });
+        p4.drawText('Nuestro motor compensa automáticamente la rotación de la hoja.', { x: 72, y: 690, size: 11.5, font: fontReg, color: rgb(0.3, 0.35, 0.45) });
+
+        return new Uint8Array(await doc.save());
+      }
+
+      // =====================================================================
+      // COMPOSICIÓN DE HOJAS EN BLANCO Y DETECCIÓN AUTOMÁTICA DE FOLIADO
+      // =====================================================================
+      async function rebuildComposedPdf() {
+        if (!state.basePdfBytes) return;
+        const { PDFDocument } = PDFLib;
+        const baseDoc = await PDFDocument.load(state.basePdfBytes);
+        const outDoc = await PDFDocument.create();
+        const basePages = baseDoc.getPages();
+        const baseCount = basePages.length;
+
+        const beforeMap = {};
+        const afterMap = {};
+        const startList = [];
+        const endList = [];
+
+        for (const item of state.blankInserts) {
+          if (item.mode === 'start') startList.push(item);
+          else if (item.mode === 'end') endList.push(item);
+          else if (item.mode === 'before') {
+            const k = Math.max(1, Math.min(baseCount, Number(item.targetPage) || 1));
+            (beforeMap[k] = beforeMap[k] || []).push(item);
+          } else {
+            const k = Math.max(1, Math.min(baseCount, Number(item.targetPage) || 1));
+            (afterMap[k] = afterMap[k] || []).push(item);
+          }
+        }
+
+        const composedMeta = {};
+        let outIndex1 = 0;
+
+        const appendBlankBlock = (block, refSize) => {
+          const cnt = Math.max(1, Number(block.count) || 1);
+          for (let c = 1; c <= cnt; c++) {
+            outIndex1++;
+            outDoc.addPage([refSize.width, refSize.height]);
+            composedMeta[outIndex1] = {
+              isBlankSeparator: true,
+              title: block.title || 'Hoja Separadora en Blanco',
+              partIndex: c,
+              partTotal: cnt,
+            };
+          }
+        };
+
+        const defaultRef = basePages[0]
+          ? { width: basePages[0].getWidth(), height: basePages[0].getHeight() }
+          : { width: 595.28, height: 841.89 };
+
+        for (const b of startList) appendBlankBlock(b, defaultRef);
+
+        for (let i = 0; i < baseCount; i++) {
+          const srcIdx1 = i + 1;
+          const srcSize = { width: basePages[i].getWidth(), height: basePages[i].getHeight() };
+          if (beforeMap[srcIdx1]) {
+            for (const b of beforeMap[srcIdx1]) appendBlankBlock(b, srcSize);
+          }
+          const [copied] = await outDoc.copyPages(baseDoc, [i]);
+          outDoc.addPage(copied);
+          outIndex1++;
+          if (afterMap[srcIdx1]) {
+            for (const b of afterMap[srcIdx1]) appendBlankBlock(b, srcSize);
+          }
+        }
+
+        for (const b of endList) appendBlankBlock(b, defaultRef);
+
+        state.composedPageMeta = composedMeta;
+        state.pdfBytes = new Uint8Array(await outDoc.save());
+
+        const loadingTask = pdfjsLib.getDocument({ data: state.pdfBytes.slice() });
+        state.pdfDocProxy = await loadingTask.promise;
+        state.totalPages = state.pdfDocProxy.numPages;
+        if (state.currentPage > state.totalPages) state.currentPage = state.totalPages;
+        els.totalPagesNum.textContent = String(state.totalPages);
+      }
+
+      async function detectExistingFoliation(pdfProxy) {
+        try {
+          const total = pdfProxy.numPages;
+          if (total < 2) {
+            state.detectedFoliation = 'none';
+            els.detectedFoliationBadge.classList.add('hidden');
+            return;
+          }
+          const sampleIndices = [1, 2, Math.min(total, 3), total];
+          const extractedNums = [];
+
+          for (const pIdx of sampleIndices) {
+            const page = await pdfProxy.getPage(pIdx);
+            const vp = page.getViewport({ scale: 1 });
+            const txtContent = await page.getTextContent();
+            const candidates = [];
+            for (const item of txtContent.items) {
+              const str = (item.str || '').trim();
+              const m = str.match(/^(?:FOLIO\s*N[°º.]?\s*|P[ÁA]G\.?\s*)?0*(\d{1,4})$/i);
+              if (!m) continue;
+              const tx = item.transform[4];
+              const ty = item.transform[5];
+              const nearEdge = ty > vp.height * 0.82 || ty < vp.height * 0.18 || tx > vp.width * 0.78 || tx < vp.width * 0.22;
+              if (nearEdge) {
+                candidates.push(parseInt(m[1], 10));
+              }
+            }
+            extractedNums.push({ page: pIdx, num: candidates.length ? candidates[0] : null });
+          }
+
+          const valid = extractedNums.filter((x) => x.num !== null);
+          if (valid.length >= 2) {
+            const first = valid[0];
+            const last = valid[valid.length - 1];
+            if (first.num > last.num && first.page < last.page) {
+              state.detectedFoliation = 'inverse';
+              state.num.direction = 'inverse';
+              syncDirectionUI();
+              els.detectedFoliationBadge.classList.remove('hidden');
+              els.detectedFoliationText.textContent = `Detectado foliado Regresivo (${first.num} → ${last.num})`;
+              return;
+            }
+            if (first.num < last.num && first.page < last.page) {
+              state.detectedFoliation = 'normal';
+              state.num.direction = 'normal';
+              syncDirectionUI();
+              els.detectedFoliationBadge.classList.remove('hidden');
+              els.detectedFoliationText.textContent = `Detectado foliado Correlativo (${first.num} → ${last.num})`;
+              return;
+            }
+          }
+          state.detectedFoliation = 'none';
+          els.detectedFoliationBadge.classList.add('hidden');
+        } catch (_) {
+          state.detectedFoliation = 'none';
+          els.detectedFoliationBadge.classList.add('hidden');
+        }
+      }
+
+      function renderBlankSheetsList() {
+        if (!state.blankInserts.length) {
+          els.blankInsertsList.innerHTML = '';
+          return;
+        }
+        els.blankInsertsList.innerHTML = state.blankInserts
+          .map((item) => {
+            const locText =
+              item.mode === 'start'
+                ? 'Al inicio'
+                : item.mode === 'end'
+                ? 'Al final'
+                : item.mode === 'before'
+                ? `Antes de pág. ${item.targetPage}`
+                : `Después de pág. ${item.targetPage}`;
+            return `
+              <div class="p-2 rounded-xl studio-input flex items-center justify-between gap-2 text-[11px]">
+                <div class="min-w-0">
+                  <div class="font-bold text-amber-200 truncate">${item.title} (${item.count}h)</div>
+                  <div class="text-[10px] opacity-75">${locText} • Saldrá en blanco</div>
+                </div>
+                <button type="button" data-del-blank="${item.id}" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold shrink-0">✕</button>
+              </div>
+            `;
+          })
+          .join('');
+
+        els.blankInsertsList.querySelectorAll('[data-del-blank]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            state.blankInserts = state.blankInserts.filter((x) => x.id !== btn.dataset.delBlank);
+            renderBlankSheetsList();
+            await rebuildComposedPdf();
+            await renderCurrentPage();
+            showToast('Hoja separadora eliminada.', 'info');
+          });
+        });
+      }
+
+      // =====================================================================
+      // CARGA DE PDF Y RENDERIZADO HD EN EL VISOR
+      // =====================================================================
+      async function loadPdfFromBytes(bytes, fileName, isDemo = false) {
+        state.basePdfBytes = bytes;
+        state.pdfFileName = fileName;
+        state.currentPage = 1;
+        state.userPageRotations = {};
+        state.blankInserts = [];
+        state.composedPageMeta = {};
+        renderBlankSheetsList();
+
+        els.fileNameBadge.textContent = fileName;
+
+        await rebuildComposedPdf();
+        await detectExistingFoliation(state.pdfDocProxy);
+
+        // Si es el demo y aún no hay firma/sello cargados, pre-cargar muestras
+        if (isDemo && !state.sig.processedDataUrl) {
+          const sigUrl = createSampleSignatureDataUrl();
+          state.sig.rawDataUrl = sigUrl;
+          Object.assign(state.sig, await processImageAsset(sigUrl, false));
+        }
+        if (isDemo && !state.stamp.processedDataUrl) {
+          const stampUrl = createSampleStampDataUrl();
+          state.stamp.rawDataUrl = stampUrl;
+          Object.assign(state.stamp, await processImageAsset(stampUrl, false));
+        }
+
+        await renderCurrentPage();
+      }
+
+      async function renderCurrentPage() {
+        if (!state.pdfDocProxy) return;
+
+        const page = await state.pdfDocProxy.getPage(state.currentPage);
+        const extraRot = state.userPageRotations[state.currentPage] || 0;
+        const totalRot = ((page.rotate || 0) + extraRot) % 360;
+
+        const unscaledVp = page.getViewport({ scale: 1, rotation: totalRot });
+        state.pageSizePt = { width: unscaledVp.width, height: unscaledVp.height };
+
+        // Sincronizar orientación visual del selector A4 con la página actual
+        const isLandscape = unscaledVp.width > unscaledVp.height;
+        syncA4MockupOrientation(isLandscape);
+
+        // Altura visual uniforme en pantalla para evitar saltos entre hojas verticales y apaisadas
+        const targetDisplayH = state.referenceVisualHeight * state.zoom;
+        const displayScale = targetDisplayH / unscaledVp.height;
+        const displayW = unscaledVp.width * displayScale;
+        const displayH = targetDisplayH;
+
+        els.pageStageContainer.style.width = `${displayW}px`;
+        els.pageStageContainer.style.height = `${displayH}px`;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const renderViewport = page.getViewport({ scale: displayScale * dpr, rotation: totalRot });
+
+        const canvas = els.pdfRenderCanvas;
+        const ctx = canvas.getContext('2d');
+        canvas.width = Math.floor(renderViewport.width);
+        canvas.height = Math.floor(renderViewport.height);
+
+        await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+
+        // Si es una hoja separadora en blanco, dibujar guía visual sutil únicamente en el visor
+        const blankMeta = state.composedPageMeta[state.currentPage];
+        if (blankMeta && blankMeta.isBlankSeparator) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+          ctx.lineWidth = 3 * dpr;
+          ctx.setLineDash([12 * dpr, 8 * dpr]);
+          ctx.strokeRect(24 * dpr, 24 * dpr, canvas.width - 48 * dpr, canvas.height - 48 * dpr);
+
+          ctx.fillStyle = 'rgba(180, 83, 9, 0.85)';
+          ctx.font = `bold ${16 * dpr}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            `${blankMeta.title.toUpperCase()} (${blankMeta.partIndex}/${blankMeta.partTotal})`,
+            canvas.width / 2,
+            canvas.height / 2 - 10 * dpr
+          );
+          ctx.font = `600 ${12 * dpr}px Inter, sans-serif`;
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.9)';
+          ctx.fillText(
+            'Esta hoja saldrá en blanco al exportar (conserva el número de folio)',
+            canvas.width / 2,
+            canvas.height / 2 + 16 * dpr
+          );
+          ctx.restore();
+        }
+
+        els.currentPageNum.textContent = String(state.currentPage);
+        els.zoomLevelText.textContent = `${Math.round(state.zoom * 100)}%`;
+
+        updateOverlays();
+      }
+
+      function syncA4MockupOrientation(isLandscape) {
+        if (isLandscape) {
+          els.a4SheetMockup.style.width = '234px';
+          els.a4SheetMockup.style.height = '166px';
+          els.a4DimLabel.textContent = 'A4 Horizontal • 297 × 210 mm';
+          els.btnA4Landscape.className = 'px-2 py-1 rounded-md bg-emerald-400/25 text-emerald-300 text-[10.5px] font-bold transition';
+          els.btnA4Portrait.className = 'px-2 py-1 rounded-md opacity-75 text-[10.5px] font-bold transition';
+        } else {
+          els.a4SheetMockup.style.width = '166px';
+          els.a4SheetMockup.style.height = '234px';
+          els.a4DimLabel.textContent = 'A4 Vertical • 210 × 297 mm';
+          els.btnA4Portrait.className = 'px-2 py-1 rounded-md bg-emerald-400/25 text-emerald-300 text-[10.5px] font-bold transition';
+          els.btnA4Landscape.className = 'px-2 py-1 rounded-md opacity-75 text-[10.5px] font-bold transition';
+        }
+      }
+
+      function updateOverlays() {
+        const stageW = parseFloat(els.pageStageContainer.style.width) || 595;
+        const stageH = parseFloat(els.pageStageContainer.style.height) || 842;
+        const scale = stageW / (state.pageSizePt.width || 595.28);
+
+        // 1. Numeración en Vivo
+        const labelText = computePageNumberText(state.currentPage, state.totalPages);
+        const blankMeta = state.composedPageMeta[state.currentPage];
+
+        if (blankMeta && blankMeta.isBlankSeparator) {
+          els.previewComputedTag.textContent = `Saldrá en blanco • Folio: ${labelText || 'Omitido'}`;
+          els.previewComputedTag.className =
+            'hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-400/50 text-amber-200 font-mono text-[11px] font-bold';
+        } else {
+          els.previewComputedTag.textContent = `Folio: ${labelText || 'Omitido'}`;
+          els.previewComputedTag.className =
+            'hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-400/15 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold';
+        }
+
+        if (!labelText || !state.num.enabled) {
+          els.numOverlay.classList.add('hidden');
+        } else {
+          els.numOverlay.classList.remove('hidden');
+          els.numOverlayText.textContent = labelText;
+
+          const effSizePt = getEffectiveNumFontSize(state.totalPages);
+          const fontSizePx = effSizePt * scale;
+          const letterSpacingPx = (state.num.letterSpacing || 0) * scale;
+          const padXPx = (state.num.bgEnabled ? state.num.padX : 4) * scale;
+          const padYPx = (state.num.bgEnabled ? state.num.padY : 2) * scale;
+          const weight = state.num.bold ? Math.max(600, Number(state.num.fontWeight) || 700) : Number(state.num.fontWeight) || 400;
+
+          els.numOverlay.style.fontFamily = `'${state.num.fontFamily}', sans-serif`;
+          els.numOverlay.style.fontWeight = String(weight);
+          els.numOverlay.style.fontStyle = state.num.italic ? 'italic' : 'normal';
+          els.numOverlay.style.fontSize = `${fontSizePx}px`;
+          els.numOverlay.style.letterSpacing = `${letterSpacingPx}px`;
+          els.numOverlay.style.lineHeight = '1';
+          els.numOverlay.style.color = state.num.textColor;
+          els.numOverlay.style.padding = `${padYPx}px ${padXPx}px`;
+
+          if (state.num.uniformBox) {
+            const maxChars = Math.max(
+              labelText.length,
+              computePageNumberText(1, state.totalPages).length,
+              computePageNumberText(state.totalPages, state.totalPages).length
+            );
+            els.numOverlay.style.minWidth = `${maxChars * (fontSizePx * 0.62 + letterSpacingPx) + padXPx * 2}px`;
+          } else {
+            els.numOverlay.style.minWidth = 'auto';
+          }
+
+          if (state.num.bgEnabled) {
+            els.numOverlay.style.backgroundColor = hexToRgbaCss(state.num.bgColor, state.num.bgOpacity);
+            els.numOverlay.style.borderRadius = `${state.num.borderRadius * scale}px`;
+            els.numOverlay.style.border =
+              state.num.borderWidth > 0
+                ? `${Math.max(1, state.num.borderWidth * scale)}px solid ${hexToRgbaCss(state.num.borderColor, state.num.bgOpacity)}`
+                : 'none';
+          } else {
+            els.numOverlay.style.backgroundColor = 'transparent';
+            els.numOverlay.style.border = 'none';
+          }
+
+          const rect = els.numOverlay.getBoundingClientRect();
+          const elW = rect.width || 44;
+          const elH = rect.height || 26;
+          const posPx = getTopLeftPt(
+            stageW,
+            stageH,
+            elW,
+            elH,
+            state.num.anchor,
+            state.num.offsetX * scale,
+            state.num.offsetY * scale
+          );
+          els.numOverlay.style.left = `${posPx.x}px`;
+          els.numOverlay.style.top = `${posPx.y}px`;
+          els.numOverlay.style.right = 'auto';
+          els.numOverlay.style.bottom = 'auto';
+        }
+
+        // 2. Firma Digitalizada en Vivo
+        if (
+          state.sig.enabled &&
+          state.sig.processedDataUrl &&
+          shouldApplyToPage(state.sig.pageRule, state.currentPage, state.totalPages, state.sig.customRange)
+        ) {
+          els.sigOverlay.classList.remove('hidden');
+          els.sigOverlayImg.src = state.sig.processedDataUrl;
+          const elW = state.sig.width * scale;
+          const elH = elW / state.sig.aspectRatio;
+          const posPx = getTopLeftPt(
+            stageW,
+            stageH,
+            elW,
+            elH,
+            state.sig.anchor,
+            state.sig.offsetX * scale,
+            state.sig.offsetY * scale
+          );
+          els.sigOverlay.style.width = `${elW}px`;
+          els.sigOverlay.style.height = `${elH}px`;
+          els.sigOverlay.style.left = `${posPx.x}px`;
+          els.sigOverlay.style.top = `${posPx.y}px`;
+          els.sigOverlay.style.opacity = String(state.sig.opacity);
+          els.sigOverlay.style.transform = `rotate(${state.sig.rotation || 0}deg)`;
+        } else {
+          els.sigOverlay.classList.add('hidden');
+        }
+
+        // 3. Sello Institucional en Vivo
+        if (
+          state.stamp.enabled &&
+          state.stamp.processedDataUrl &&
+          shouldApplyToPage(state.stamp.pageRule, state.currentPage, state.totalPages, state.stamp.customRange)
+        ) {
+          els.stampOverlay.classList.remove('hidden');
+          els.stampOverlayImg.src = state.stamp.processedDataUrl;
+          const elW = state.stamp.width * scale;
+          const elH = elW / state.stamp.aspectRatio;
+          const posPx = getTopLeftPt(
+            stageW,
+            stageH,
+            elW,
+            elH,
+            state.stamp.anchor,
+            state.stamp.offsetX * scale,
+            state.stamp.offsetY * scale
+          );
+          els.stampOverlay.style.width = `${elW}px`;
+          els.stampOverlay.style.height = `${elH}px`;
+          els.stampOverlay.style.left = `${posPx.x}px`;
+          els.stampOverlay.style.top = `${posPx.y}px`;
+          els.stampOverlay.style.opacity = String(state.stamp.opacity);
+          els.stampOverlay.style.transform = `rotate(${state.stamp.rotation || 0}deg)`;
+        } else {
+          els.stampOverlay.classList.add('hidden');
+        }
+      }
+
+      // =====================================================================
+      // ARRASTRE DIRECTO CON MOUSE O DEDO SOBRE LA HOJA
+      // =====================================================================
+      function initDragInteractions() {
+        const attachDrag = (el, targetStateObj, syncSliders = false) => {
+          let isDragging = false;
+          let startClientX = 0;
+          let startClientY = 0;
+          let startLeft = 0;
+          let startTop = 0;
+
+          el.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            el.classList.add('dragging');
+            el.setPointerCapture(e.pointerId);
+            startClientX = e.clientX;
+            startClientY = e.clientY;
+            startLeft = parseFloat(el.style.left) || 0;
+            startTop = parseFloat(el.style.top) || 0;
+          });
+
+          el.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const stageW = parseFloat(els.pageStageContainer.style.width) || 595;
+            const scale = stageW / (state.pageSizePt.width || 595.28);
+
+            const dx = e.clientX - startClientX;
+            const dy = e.clientY - startClientY;
+            const newLeft = startLeft + dx;
+            const newTop = startTop + dy;
+
+            el.style.left = `${newLeft}px`;
+            el.style.top = `${newTop}px`;
+
+            targetStateObj.anchor = 'top-left';
+            targetStateObj.offsetX = Math.max(0, Math.round(newLeft / scale));
+            targetStateObj.offsetY = Math.max(0, Math.round(newTop / scale));
+
+            if (syncSliders) {
+              els.numOffsetX.value = Math.min(220, targetStateObj.offsetX);
+              els.numOffsetXVal.textContent = `${targetStateObj.offsetX} pt`;
+              els.numOffsetY.value = Math.min(220, targetStateObj.offsetY);
+              els.numOffsetYVal.textContent = `${targetStateObj.offsetY} pt`;
+              els.numAnchorGrid.querySelectorAll('.anchor-cell').forEach((c) => {
+                c.classList.remove('active', 'bg-emerald-500/15');
+              });
+            }
+          });
+
+          const endDrag = (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            el.classList.remove('dragging');
+            try {
+              el.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+          };
+
+          el.addEventListener('pointerup', endDrag);
+          el.addEventListener('pointercancel', endDrag);
+        };
+
+        attachDrag(els.numOverlay, state.num, true);
+        attachDrag(els.sigOverlay, state.sig, false);
+        attachDrag(els.stampOverlay, state.stamp, false);
+      }
+
+      // =====================================================================
+      // COMPILACIÓN Y EXPORTACIÓN VECTORIAL HD DEL PDF FINAL
+      // =====================================================================
+      async function compileHdPdfOutput() {
+        const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+
+        const pdfDoc = await PDFDocument.load(state.pdfBytes);
+        const pages = pdfDoc.getPages();
+        const totalPages = pages.length;
+
+        const embeddedFont = await resolveVectorFont(pdfDoc, StandardFonts);
+
+        let embeddedSig = null;
+        if (state.sig.enabled && state.sig.processedBytes) {
+          embeddedSig = await pdfDoc.embedPng(state.sig.processedBytes);
+        }
+
+        let embeddedStamp = null;
+        if (state.stamp.enabled && state.stamp.processedBytes) {
+          embeddedStamp = await pdfDoc.embedPng(state.stamp.processedBytes);
+        }
+
+        const textRgb = hexToRgbNorm(state.num.textColor);
+        const bgRgb = hexToRgbNorm(state.num.bgColor);
+        const borderRgb = hexToRgbNorm(state.num.borderColor);
+
+        const effectiveFontSize = getEffectiveNumFontSize(totalPages);
+        const spacing = state.num.letterSpacing || 0;
+        let maxUniformTextW = 0;
+        if (state.num.enabled && state.num.uniformBox) {
+          for (let p = 1; p <= totalPages; p++) {
+            const sampleTxt = computePageNumberText(p, totalPages);
+            if (!sampleTxt) continue;
+            const w = measureTrackedTextWidth(embeddedFont, sampleTxt, effectiveFontSize, spacing);
+            if (w > maxUniformTextW) maxUniformTextW = w;
+          }
+        }
+
+        for (let i = 0; i < totalPages; i++) {
+          const page = pages[i];
+          const pageIndex1 = i + 1;
+
+          const extraRot = state.userPageRotations[pageIndex1] || 0;
+          if (extraRot !== 0) {
+            const currentRot = page.getRotation().angle || 0;
+            page.setRotation(degrees((currentRot + extraRot) % 360));
+          }
+
+          const geom = getNormalizedPageGeometry(page);
+          const W = geom.visW;
+          const H = geom.visH;
+
+          // 1. Estampar Firma Digitalizada
+          if (
+            embeddedSig &&
+            shouldApplyToPage(state.sig.pageRule, pageIndex1, totalPages, state.sig.customRange)
+          ) {
+            const elW = state.sig.width;
+            const elH = elW / state.sig.aspectRatio;
+            const posTl = getTopLeftPt(W, H, elW, elH, state.sig.anchor, state.sig.offsetX, state.sig.offsetY);
+            const placement = computeRawPlacement(posTl.x, posTl.y, elW, elH, state.sig.rotation || 0, geom);
+
+            page.drawImage(embeddedSig, {
+              x: placement.rawBL.x,
+              y: placement.rawBL.y,
+              width: elW,
+              height: elH,
+              rotate: degrees(placement.pdfRotateDeg),
+              opacity: state.sig.opacity,
+            });
+          }
+
+          // 2. Estampar Sello Institucional
+          if (
+            embeddedStamp &&
+            shouldApplyToPage(state.stamp.pageRule, pageIndex1, totalPages, state.stamp.customRange)
+          ) {
+            const elW = state.stamp.width;
+            const elH = elW / state.stamp.aspectRatio;
+            const posTl = getTopLeftPt(W, H, elW, elH, state.stamp.anchor, state.stamp.offsetX, state.stamp.offsetY);
+            const placement = computeRawPlacement(posTl.x, posTl.y, elW, elH, state.stamp.rotation || 0, geom);
+
+            page.drawImage(embeddedStamp, {
+              x: placement.rawBL.x,
+              y: placement.rawBL.y,
+              width: elW,
+              height: elH,
+              rotate: degrees(placement.pdfRotateDeg),
+              opacity: state.stamp.opacity,
+            });
+          }
+
+          // 3. Inyectar Numeración Vectorial con Centrado Simétrico en los 4 Lados
+          const labelText = computePageNumberText(pageIndex1, totalPages);
+          if (labelText && state.num.enabled) {
+            const fontSize = effectiveFontSize;
+            const textWidth = measureTrackedTextWidth(embeddedFont, labelText, fontSize, spacing);
+            const boxInnerW =
+              state.num.uniformBox && maxUniformTextW > 0
+                ? Math.max(textWidth, maxUniformTextW)
+                : textWidth;
+
+            const capHeight = embeddedFont.heightAtSize(fontSize, { descender: false });
+            const fullHeight = embeddedFont.heightAtSize(fontSize, { descender: true });
+            const descenderH = Math.max(0, fullHeight - capHeight);
+            const hasDescenders = /[gjpqy,;_()]/.test(labelText);
+            const visualGlyphH = hasDescenders ? capHeight + descenderH * 0.5 : capHeight;
+
+            const padX = state.num.bgEnabled ? state.num.padX : 4;
+            const padY = state.num.bgEnabled ? state.num.padY : 2;
+
+            const boxW = boxInnerW + padX * 2;
+            const boxH = visualGlyphH + padY * 2;
+
+            const posTl = getTopLeftPt(W, H, boxW, boxH, state.num.anchor, state.num.offsetX, state.num.offsetY);
+            const boxPlacement = computeRawPlacement(posTl.x, posTl.y, boxW, boxH, 0, geom);
+
+            if (state.num.bgEnabled) {
+              const svgPath = buildRoundedRectSvgPath(boxW, boxH, state.num.borderRadius);
+              page.drawSvgPath(svgPath, {
+                x: boxPlacement.rawTL.x,
+                y: boxPlacement.rawTL.y,
+                rotate: degrees(boxPlacement.pdfRotateDeg),
+                color: rgb(bgRgb.r, bgRgb.g, bgRgb.b),
+                opacity: state.num.bgOpacity,
+                borderColor: state.num.borderWidth > 0 ? rgb(borderRgb.r, borderRgb.g, borderRgb.b) : undefined,
+                borderWidth: state.num.borderWidth > 0 ? state.num.borderWidth : 0,
+                borderOpacity: state.num.bgOpacity,
+              });
+            }
+
+            const textVisX = posTl.x + (boxW - textWidth) / 2;
+            const baselineVisY = posTl.y + padY + capHeight;
+
+            drawTrackedText(
+              page,
+              labelText,
+              textVisX,
+              baselineVisY,
+              embeddedFont,
+              fontSize,
+              spacing,
+              rgb(textRgb.r, textRgb.g, textRgb.b),
+              geom
+            );
+          }
+        }
+
+        const finalPdfBytes = await pdfDoc.save();
+        const baseName = state.pdfFileName.replace(/\.pdf$/i, '');
+        const suffix =
+          state.num.direction === 'inverse'
+            ? '_FoliadoRegresivo_HD.pdf'
+            : '_FoliadoCorrelativo_HD.pdf';
+
+        return {
+          bytes: finalPdfBytes,
+          fileName: `${baseName}${suffix}`,
+          totalPages,
+        };
+      }
+
+      async function exportHdPdf() {
+        if (!state.pdfBytes) {
+          showToast('Primero importa un archivo PDF o usa el PDF de prueba.', 'warn');
+          return;
+        }
+
+        const originalBtnText = els.btnExportLabel.textContent;
+        els.btnExportPdf.disabled = true;
+        els.btnExportLabel.textContent = 'Generando HD...';
+
+        try {
+          const { bytes, fileName, totalPages } = await compileHdPdfOutput();
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const downloadUrl = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = downloadUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
+          showToast(`¡Exportado en HD vectorial (${totalPages} hojas, orientación verificada)!`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Ocurrió un error al compilar el PDF HD.', 'error');
+        } finally {
+          els.btnExportPdf.disabled = false;
+          els.btnExportLabel.textContent = originalBtnText;
+        }
+      }
+
+      // =====================================================================
+      // GESTIÓN DE IDENTIDAD (WHITE-LABEL), PERFILES Y GOOGLE DRIVE BYOS
+      // =====================================================================
+      const WORKSPACE_STORAGE_KEY = 'folio_studio_workspace_v1';
+      let googleTokenClient = null;
+
+      function createDefaultProfiles() {
+        return [
+          {
+            id: 'prof_default_correlativo',
+            name: 'Estándar Corporativo (1 → N)',
+            theme: 'aurora',
+            num: JSON.parse(JSON.stringify(state.num)),
+            sig: {
+              enabled: true,
+              anchor: 'bottom-left',
+              offsetX: 36,
+              offsetY: 36,
+              width: 120,
+              opacity: 0.95,
+              rotation: 0,
+              pageRule: 'all',
+              customRange: '1-5',
+              removeWhite: false,
+              processedDataUrl: null,
+              aspectRatio: 2.5,
+            },
+            stamp: {
+              enabled: true,
+              anchor: 'bottom-center',
+              offsetX: 0,
+              offsetY: 30,
+              width: 95,
+              opacity: 0.9,
+              rotation: -6,
+              pageRule: 'all',
+              customRange: '1-5',
+              removeWhite: false,
+              processedDataUrl: null,
+              aspectRatio: 1.0,
+            },
+          },
+          {
+            id: 'prof_notarial_regresivo',
+            name: 'Expediente Notarial (N → 1)',
+            theme: 'emerald',
+            num: {
+              ...JSON.parse(JSON.stringify(state.num)),
+              direction: 'inverse',
+              formatPreset: 'FOLIO N° {nn}',
+              fontFamily: 'Lora',
+              textColor: '#991B1B',
+              bgColor: '#FFFBEB',
+              borderColor: '#991B1B',
+              borderWidth: 1.5,
+              borderRadius: 3,
+              anchor: 'top-right',
+              offsetX: 28,
+              offsetY: 24,
+            },
+            sig: {
+              enabled: true,
+              anchor: 'bottom-left',
+              offsetX: 36,
+              offsetY: 36,
+              width: 120,
+              opacity: 0.95,
+              rotation: 0,
+              pageRule: 'all',
+              customRange: '1-5',
+              removeWhite: false,
+              processedDataUrl: null,
+              aspectRatio: 2.5,
+            },
+            stamp: {
+              enabled: true,
+              anchor: 'bottom-right',
+              offsetX: 36,
+              offsetY: 32,
+              width: 95,
+              opacity: 0.9,
+              rotation: -6,
+              pageRule: 'all',
+              customRange: '1-5',
+              removeWhite: false,
+              processedDataUrl: null,
+              aspectRatio: 1.0,
+            },
+          },
+        ];
+      }
+
+      function persistWorkspaceToLocal() {
+        try {
+          const toSave = {
+            displayName: state.workspace.displayName,
+            subtitle: state.workspace.subtitle,
+            avatarDataUrl: state.workspace.avatarDataUrl,
+            googleAvatarUrl: state.workspace.googleAvatarUrl,
+            googleEmail: state.workspace.googleEmail,
+            authMode: state.workspace.authMode === 'demo' ? 'demo' : 'local',
+            googleClientId: state.workspace.googleClientId,
+            activeProfileId: state.workspace.activeProfileId,
+            profiles: state.workspace.profiles,
+          };
+          localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(toSave));
+        } catch (_) {}
+      }
+
+      function syncDirectionUI() {
+        const isInv = state.num.direction === 'inverse';
+        els.btnDirNormal.className = !isInv
+          ? 'p-2.5 rounded-xl bg-emerald-400/20 border border-emerald-400 text-emerald-300 text-left transition'
+          : 'p-2.5 rounded-xl studio-input opacity-80 text-left transition';
+        els.btnDirInverse.className = isInv
+          ? 'p-2.5 rounded-xl bg-emerald-400/20 border border-emerald-400 text-emerald-300 text-left transition'
+          : 'p-2.5 rounded-xl studio-input opacity-80 text-left transition';
+      }
+
+      function syncAllControlsFromState() {
+        document.body.setAttribute('data-theme', state.theme);
+        document.querySelectorAll('.theme-dot-btn').forEach((b) => {
+          const isMatch = b.dataset.themeChoice === state.theme;
+          b.classList.toggle('ring-2', isMatch);
+          b.classList.toggle('ring-white', isMatch);
+          b.classList.toggle('scale-110', isMatch);
+          b.classList.toggle('opacity-100', isMatch);
+          b.classList.toggle('opacity-75', !isMatch);
+        });
+
+        els.numEnabled.checked = state.num.enabled;
+        syncDirectionUI();
+        els.numFormatPreset.value = state.num.formatPreset;
+        els.customTemplateWrap.classList.toggle('hidden', state.num.formatPreset !== 'custom');
+        els.numCustomTemplate.value = state.num.customTemplate;
+        els.numStart.value = state.num.startNumber;
+        els.numSkipFirst.checked = state.num.skipFirst;
+        els.numUniformBox.checked = state.num.uniformBox;
+        els.numAutoScaleDigits.checked = state.num.autoScaleDigits;
+        els.numPageRule.value = state.num.pageRule;
+        els.numCustomRangeWrap.classList.toggle('hidden', state.num.pageRule !== 'range');
+        els.numCustomRange.value = state.num.customRange;
+        els.numOffsetX.value = state.num.offsetX;
+        els.numOffsetXVal.textContent = `${state.num.offsetX} pt`;
+        els.numOffsetY.value = state.num.offsetY;
+        els.numOffsetYVal.textContent = `${state.num.offsetY} pt`;
+
+        els.numAnchorGrid.querySelectorAll('.anchor-cell').forEach((c) => {
+          const active = c.dataset.anchor === state.num.anchor;
+          c.classList.toggle('active', active);
+          c.classList.toggle('bg-emerald-500/15', active);
+          const pill = c.querySelector('.anchor-pill');
+          if (pill) {
+            pill.classList.toggle('bg-zinc-950', active);
+            pill.classList.toggle('text-emerald-300', active);
+            pill.classList.toggle('shadow', active);
+            pill.classList.toggle('bg-slate-400/55', !active);
+            pill.classList.toggle('text-transparent', !active);
+          }
+        });
+
+        els.numFontFamily.value = state.num.fontFamily;
+        els.numFontWeight.value = String(state.num.fontWeight);
+        els.btnFontBold.className = state.num.bold
+          ? 'py-2 rounded-xl bg-emerald-400/20 border border-emerald-400 text-emerald-300 text-xs font-bold transition'
+          : 'py-2 rounded-xl studio-input opacity-75 text-xs font-bold transition';
+        els.btnFontItalic.className = state.num.italic
+          ? 'py-2 rounded-xl bg-emerald-400/20 border border-emerald-400 text-emerald-300 text-xs italic transition'
+          : 'py-2 rounded-xl studio-input opacity-75 text-xs italic transition';
+        els.numFontSize.value = state.num.fontSize;
+        els.numFontSizeVal.textContent = `${state.num.fontSize} pt`;
+        els.numLetterSpacing.value = state.num.letterSpacing;
+        els.numLetterSpacingVal.textContent = `${Number(state.num.letterSpacing).toFixed(1)} pt`;
+        els.numTextColor.value = state.num.textColor;
+        els.numTextColorHex.textContent = state.num.textColor;
+        els.numBgEnabled.checked = state.num.bgEnabled;
+        els.bgControlsGroup.classList.toggle('opacity-40', !state.num.bgEnabled);
+        els.bgControlsGroup.classList.toggle('pointer-events-none', !state.num.bgEnabled);
+        els.numBgColor.value = state.num.bgColor;
+        els.numBgColorHex.textContent = state.num.bgColor;
+        els.numBgOpacity.value = Math.round(state.num.bgOpacity * 100);
+        els.numBgOpacityVal.textContent = `${Math.round(state.num.bgOpacity * 100)}%`;
+        els.numBorderColor.value = state.num.borderColor;
+        els.numBorderWidth.value = state.num.borderWidth;
+        els.numBorderRadius.value = state.num.borderRadius;
+        els.numBorderRadiusVal.textContent = `${state.num.borderRadius} pt`;
+        els.numPadX.value = state.num.padX;
+        els.numPadXVal.textContent = `${state.num.padX} pt`;
+        els.numPadY.value = state.num.padY;
+        els.numPadYVal.textContent = `${state.num.padY} pt`;
+
+        els.sigEnabled.checked = state.sig.enabled;
+        els.sigAnchor.value = state.sig.anchor;
+        els.sigPageRule.value = state.sig.pageRule;
+        els.sigWidth.value = state.sig.width;
+        els.sigWidthVal.textContent = `${state.sig.width}pt`;
+        els.sigOpacity.value = Math.round(state.sig.opacity * 100);
+        els.sigOpacityVal.textContent = `${Math.round(state.sig.opacity * 100)}%`;
+        els.sigRotation.value = state.sig.rotation;
+        els.sigRotationVal.textContent = `${state.sig.rotation}°`;
+
+        els.stampEnabled.checked = state.stamp.enabled;
+        els.stampAnchor.value = state.stamp.anchor;
+        els.stampPageRule.value = state.stamp.pageRule;
+        els.stampWidth.value = state.stamp.width;
+        els.stampWidthVal.textContent = `${state.stamp.width}pt`;
+        els.stampOpacity.value = Math.round(state.stamp.opacity * 100);
+        els.stampOpacityVal.textContent = `${Math.round(state.stamp.opacity * 100)}%`;
+        els.stampRotation.value = state.stamp.rotation;
+        els.stampRotationVal.textContent = `${state.stamp.rotation}°`;
+      }
+
+      async function applyProfileToWorkspace(profile) {
+        if (!profile) return;
+        state.workspace.activeProfileId = profile.id;
+        if (profile.theme) state.theme = profile.theme;
+        if (profile.num) Object.assign(state.num, JSON.parse(JSON.stringify(profile.num)));
+        if (profile.sig) {
+          const { processedDataUrl, ...restSig } = profile.sig;
+          Object.assign(state.sig, JSON.parse(JSON.stringify(restSig)));
+          if (processedDataUrl) {
+            state.sig.rawDataUrl = processedDataUrl;
+            const res = await processImageAsset(processedDataUrl, false);
+            Object.assign(state.sig, res);
+          }
+        }
+        if (profile.stamp) {
+          const { processedDataUrl, ...restStamp } = profile.stamp;
+          Object.assign(state.stamp, JSON.parse(JSON.stringify(restStamp)));
+          if (processedDataUrl) {
+            state.stamp.rawDataUrl = processedDataUrl;
+            const res = await processImageAsset(processedDataUrl, false);
+            Object.assign(state.stamp, res);
+          }
+        }
+
+        syncAllControlsFromState();
+        syncAccountHeaderUI();
+        updateOverlays();
+        persistWorkspaceToLocal();
+      }
+
+      function snapshotCurrentConfig() {
+        return {
+          theme: state.theme,
+          num: JSON.parse(JSON.stringify(state.num)),
+          sig: {
+            enabled: state.sig.enabled,
+            anchor: state.sig.anchor,
+            offsetX: state.sig.offsetX,
+            offsetY: state.sig.offsetY,
+            width: state.sig.width,
+            opacity: state.sig.opacity,
+            rotation: state.sig.rotation,
+            pageRule: state.sig.pageRule,
+            customRange: state.sig.customRange,
+            removeWhite: state.sig.removeWhite,
+            processedDataUrl: state.sig.processedDataUrl,
+            aspectRatio: state.sig.aspectRatio,
+          },
+          stamp: {
+            enabled: state.stamp.enabled,
+            anchor: state.stamp.anchor,
+            offsetX: state.stamp.offsetX,
+            offsetY: state.stamp.offsetY,
+            width: state.stamp.width,
+            opacity: state.stamp.opacity,
+            rotation: state.stamp.rotation,
+            pageRule: state.stamp.pageRule,
+            customRange: state.stamp.customRange,
+            removeWhite: state.stamp.removeWhite,
+            processedDataUrl: state.stamp.processedDataUrl,
+            aspectRatio: state.stamp.aspectRatio,
+          },
+        };
+      }
+
+      function syncAccountHeaderUI() {
+        const ws = state.workspace;
+        const name = (ws.displayName || 'Espacio Local').trim();
+        const sub = (ws.subtitle || 'Personalizar / Drive').trim();
+        const initial = name.charAt(0).toUpperCase() || 'U';
+        const avatarSrc = ws.avatarDataUrl || ws.googleAvatarUrl;
+
+        els.headerWorkspaceName.textContent = name;
+        els.headerWorkspaceSub.textContent = sub;
+        els.wsDisplayNameInput.value = name;
+        els.wsSubtitleInput.value = sub;
+        els.googleClientIdInput.value = ws.googleClientId || '';
+        if (els.currentOriginDisplay) {
+          els.currentOriginDisplay.textContent = window.location.origin || 'http://localhost';
+        }
+
+        if (avatarSrc) {
+          els.headerAvatarImg.src = avatarSrc;
+          els.headerAvatarImg.classList.remove('hidden');
+          els.headerAvatarFallback.classList.add('hidden');
+
+          els.modalAvatarImg.src = avatarSrc;
+          els.modalAvatarImg.classList.remove('hidden');
+          els.modalAvatarFallback.classList.add('hidden');
+        } else {
+          els.headerAvatarImg.classList.add('hidden');
+          els.headerAvatarFallback.classList.remove('hidden');
+          els.headerAvatarFallback.textContent = initial;
+
+          els.modalAvatarImg.classList.add('hidden');
+          els.modalAvatarFallback.classList.remove('hidden');
+          els.modalAvatarFallback.textContent = initial;
+        }
+
+        els.btnRestoreGoogleAvatar.classList.toggle(
+          'hidden',
+          !(ws.googleAvatarUrl && ws.avatarDataUrl && ws.avatarDataUrl !== ws.googleAvatarUrl)
+        );
+
+        const isConnected = ws.authMode === 'google' || ws.authMode === 'demo';
+        els.headerCloudDot.className = isConnected
+          ? 'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950'
+          : 'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-slate-950';
+
+        els.accountBadgeStatus.textContent =
+          ws.authMode === 'google'
+            ? 'Google Drive Activo'
+            : ws.authMode === 'demo'
+            ? 'Sesión Google Demo'
+            : 'Modo Local';
+
+        els.googleLoggedOutPanel.classList.toggle('hidden', isConnected);
+        els.googleLoggedInPanel.classList.toggle('hidden', !isConnected);
+        if (isConnected) {
+          els.googleConnectedEmail.textContent = ws.googleEmail || 'cuenta.conectada@gmail.com';
+        }
+
+        els.quickProfileSelect.innerHTML = ws.profiles
+          .map(
+            (p) =>
+              `<option value="${p.id}" ${p.id === ws.activeProfileId ? 'selected' : ''}>${p.name}</option>`
+          )
+          .join('');
+
+        els.profilesModalList.innerHTML = ws.profiles
+          .map((p) => {
+            const isActive = p.id === ws.activeProfileId;
+            const dirLabel = p.num && p.num.direction === 'inverse' ? 'N → 1' : '1 → N';
+            return `
+              <div class="p-2.5 rounded-xl studio-input flex items-center justify-between gap-2 ${
+                isActive ? 'border-emerald-400/70 bg-emerald-500/10' : ''
+              }">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold truncate">${p.name}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[9.5px]">${dirLabel}</span>
+                    ${
+                      isActive
+                        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-300 text-[9.5px] font-bold">ACTIVO</span>'
+                        : ''
+                    }
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${
+                    !isActive
+                      ? `<button type="button" data-use-prof="${p.id}" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10.5px] font-bold">Usar</button>`
+                      : ''
+                  }
+                  ${
+                    ws.profiles.length > 1
+                      ? `<button type="button" data-del-prof="${p.id}" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10.5px] font-bold" title="Eliminar perfil">✕</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        els.profilesModalList.querySelectorAll('[data-use-prof]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const prof = state.workspace.profiles.find((x) => x.id === btn.dataset.useProf);
+            if (prof) {
+              await applyProfileToWorkspace(prof);
+              showToast(`Perfil "${prof.name}" activado.`, 'success');
+            }
+          });
+        });
+
+        els.profilesModalList.querySelectorAll('[data-del-prof]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delProf;
+            state.workspace.profiles = state.workspace.profiles.filter((x) => x.id !== id);
+            if (state.workspace.activeProfileId === id && state.workspace.profiles[0]) {
+              applyProfileToWorkspace(state.workspace.profiles[0]);
+            } else {
+              syncAccountHeaderUI();
+              persistWorkspaceToLocal();
+            }
+            showToast('Perfil eliminado.', 'info');
+          });
+        });
+      }
+
+      async function ensureDriveFolder(token, folderName, parentId = null) {
+        const qParts = [
+          `name = '${folderName.replace(/'/g, "\\'")}'`,
+          "mimeType = 'application/vnd.google-apps.folder'",
+          'trashed = false',
+        ];
+        if (parentId) qParts.push(`'${parentId}' in parents`);
+
+        const searchRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(
+            qParts.join(' and ')
+          )}&fields=files(id,name)`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        const searchData = await searchRes.json();
+        if (searchData.files && searchData.files.length > 0) {
+          return searchData.files[0].id;
+        }
+
+        const meta = {
+          name: folderName,
+          mimeType: 'application/vnd.google-apps.folder',
+        };
+        if (parentId) meta.parents = [parentId];
+
+        const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(meta),
+        });
+        const created = await createRes.json();
+        return created.id;
+      }
+
+      async function syncProfilesToDrive() {
+        const ws = state.workspace;
+        if (ws.authMode === 'demo') {
+          els.googleSyncTimestamp.textContent = `Respaldo Demo actualizado (${new Date().toLocaleTimeString()})`;
+          showToast('Perfiles respaldados en la nube (Sesión Demo).', 'success');
+          return;
+        }
+        if (ws.authMode !== 'google' || !ws.accessToken) {
+          showToast('Conecta tu cuenta de Google primero.', 'warn');
+          return;
+        }
+
+        try {
+          const rootFolderId = await ensureDriveFolder(ws.accessToken, 'Folio Studio Pro HD');
+          const fileName = 'folio_studio_profiles.json';
+          const q = `name = '${fileName}' and '${rootFolderId}' in parents and trashed = false`;
+          const findRes = await fetch(
+            `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)`,
+            { headers: { Authorization: `Bearer ${ws.accessToken}` } }
+          );
+          const findData = await findRes.json();
+          const existingFileId = findData.files && findData.files[0] ? findData.files[0].id : null;
+
+          const payloadJson = JSON.stringify(
+            {
+              displayName: ws.displayName,
+              subtitle: ws.subtitle,
+              avatarDataUrl: ws.avatarDataUrl,
+              activeProfileId: ws.activeProfileId,
+              profiles: ws.profiles,
+              updatedAt: new Date().toISOString(),
+            },
+            null,
+            2
+          );
+
+          const boundary = '-------FolioStudioBoundary314159';
+          const metadata = existingFileId
+            ? { name: fileName }
+            : { name: fileName, parents: [rootFolderId] };
+
+          const body =
+            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+            `${JSON.stringify(metadata)}\r\n` +
+            `--${boundary}\r\nContent-Type: application/json\r\n\r\n` +
+            `${payloadJson}\r\n--${boundary}--`;
+
+          const uploadUrl = existingFileId
+            ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+          const upRes = await fetch(uploadUrl, {
+            method: existingFileId ? 'PATCH' : 'POST',
+            headers: {
+              Authorization: `Bearer ${ws.accessToken}`,
+              'Content-Type': `multipart/related; boundary=${boundary}`,
+            },
+            body,
+          });
+
+          if (!upRes.ok) throw new Error('Error al escribir en Google Drive');
+          els.googleSyncTimestamp.textContent = `Respaldado en Google Drive (${new Date().toLocaleTimeString()})`;
+          showToast('¡Perfiles e identidad respaldados en tu Google Drive!', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('No se pudo respaldar en Drive. Verifica tu sesión de Google.', 'error');
+        }
+      }
+
+      async function restoreProfilesFromDrive() {
+        const ws = state.workspace;
+        if (ws.authMode === 'demo') {
+          showToast('Perfiles sincronizados desde respaldo Demo.', 'info');
+          return;
+        }
+        if (ws.authMode !== 'google' || !ws.accessToken) {
+          showToast('Conecta tu cuenta de Google primero.', 'warn');
+          return;
+        }
+
+        try {
+          const rootFolderId = await ensureDriveFolder(ws.accessToken, 'Folio Studio Pro HD');
+          const q = `name = 'folio_studio_profiles.json' and '${rootFolderId}' in parents and trashed = false`;
+          const findRes = await fetch(
+            `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id)`,
+            { headers: { Authorization: `Bearer ${ws.accessToken}` } }
+          );
+          const findData = await findRes.json();
+          const fileId = findData.files && findData.files[0] ? findData.files[0].id : null;
+          if (!fileId) {
+            showToast('Aún no existe un respaldo guardado en tu Google Drive.', 'warn');
+            return;
+          }
+
+          const dlRes = await fetch(
+            `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
+            { headers: { Authorization: `Bearer ${ws.accessToken}` } }
+          );
+          const restored = await dlRes.json();
+          if (restored.displayName) ws.displayName = restored.displayName;
+          if (restored.subtitle) ws.subtitle = restored.subtitle;
+          if (restored.avatarDataUrl) ws.avatarDataUrl = restored.avatarDataUrl;
+          if (Array.isArray(restored.profiles) && restored.profiles.length > 0) {
+            ws.profiles = restored.profiles;
+            const active =
+              ws.profiles.find((p) => p.id === restored.activeProfileId) || ws.profiles[0];
+            await applyProfileToWorkspace(active);
+          } else {
+            syncAccountHeaderUI();
+          }
+          persistWorkspaceToLocal();
+          showToast('¡Configuración y perfiles restaurados desde Google Drive!', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('No se pudo leer el respaldo desde Google Drive.', 'error');
+        }
+      }
+
+      async function uploadCurrentHdPdfToDrive() {
+        const ws = state.workspace;
+        if (!state.pdfBytes) {
+          showToast('Primero importa un PDF para guardarlo en Drive.', 'warn');
+          return;
+        }
+        if (ws.authMode === 'demo') {
+          const { fileName } = await compileHdPdfOutput();
+          els.googleSyncTimestamp.textContent = `Demo: "${fileName}" guardado en Drive`;
+          showToast(`Simulación: "${fileName}" guardado en carpeta Expedientes_Foliados_HD.`, 'success');
+          return;
+        }
+        if (ws.authMode !== 'google' || !ws.accessToken) {
+          showToast('Inicia sesión con Google para guardar en Drive.', 'warn');
+          return;
+        }
+
+        const origLabel = els.btnDriveUploadCurrentPdf.textContent;
+        els.btnDriveUploadCurrentPdf.disabled = true;
+        els.btnDriveUploadCurrentPdf.textContent = 'Subiendo HD...';
+
+        try {
+          const { bytes, fileName } = await compileHdPdfOutput();
+          const rootFolderId = await ensureDriveFolder(ws.accessToken, 'Folio Studio Pro HD');
+          const subFolderId = await ensureDriveFolder(
+            ws.accessToken,
+            'Expedientes_Foliados_HD',
+            rootFolderId
+          );
+
+          const metadata = {
+            name: fileName,
+            parents: [subFolderId],
+            mimeType: 'application/pdf',
+          };
+
+          const form = new FormData();
+          form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+          form.append('file', new Blob([bytes], { type: 'application/pdf' }));
+
+          const res = await fetch(
+            'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+            {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${ws.accessToken}` },
+              body: form,
+            }
+          );
+
+          if (!res.ok) throw new Error('Error subiendo PDF a Drive');
+          els.googleSyncTimestamp.textContent = `PDF guardado en Drive (${new Date().toLocaleTimeString()})`;
+          showToast(`¡"${fileName}" guardado en tu Google Drive en HD!`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Error al subir el PDF HD a Google Drive.', 'error');
+        } finally {
+          els.btnDriveUploadCurrentPdf.disabled = false;
+          els.btnDriveUploadCurrentPdf.textContent = origLabel;
+        }
+      }
+
+      function initGoogleSignIn() {
+        const origin = window.location.origin || '';
+        if (!origin.startsWith('http://') && !origin.startsWith('https://')) {
+          showToast(
+            'En vista previa sandbox usa "Probar Sesión Demo". El acceso real con Google funcionará al abrir tu enlace HTTPS en Cloudflare Pages.',
+            'warn'
+          );
+          return;
+        }
+        const clientId = (state.workspace.googleClientId || DEFAULT_GOOGLE_CLIENT_ID).trim();
+        if (!clientId) {
+          showToast(
+            'Pega tu Google Client ID abajo (o usa "Probar Sesión Demo") para conectar.',
+            'warn'
+          );
+          return;
+        }
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          showToast('El SDK de Google aún está cargando. Intenta de nuevo en un segundo.', 'warn');
+          return;
+        }
+
+        googleTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'openid profile email https://www.googleapis.com/auth/drive.file',
+          error_callback: (err) => {
+            console.warn('Google OAuth error:', err);
+            showToast(
+              'Verifica que este dominio esté en "Orígenes autorizados de JavaScript" en Google Cloud.',
+              'warn'
+            );
+          },
+          callback: async (tokenResponse) => {
+            if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+              showToast('No se completó la autorización con Google.', 'error');
+              return;
+            }
+            state.workspace.accessToken = tokenResponse.access_token;
+            state.workspace.authMode = 'google';
+
+            try {
+              const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+              });
+              const profile = await userRes.json();
+              state.workspace.googleEmail = profile.email || '';
+              state.workspace.googleAvatarUrl = profile.picture || null;
+
+              if (!state.workspace.displayName || state.workspace.displayName === 'Espacio Local') {
+                state.workspace.displayName = profile.name || 'Usuario Google';
+              }
+              if (!state.workspace.avatarDataUrl && profile.picture) {
+                state.workspace.avatarDataUrl = profile.picture;
+              }
+              if (state.workspace.subtitle === 'Personalizar / Drive') {
+                state.workspace.subtitle = profile.email || 'Google Drive Vinculado';
+              }
+
+              syncAccountHeaderUI();
+              persistWorkspaceToLocal();
+              showToast(`¡Bienvenido, ${state.workspace.displayName}! Google Drive conectado.`, 'success');
+            } catch (err) {
+              console.error(err);
+              syncAccountHeaderUI();
+            }
+          },
+        });
+
+        googleTokenClient.requestAccessToken({ prompt: 'consent' });
+      }
+
+      function activateGoogleDemoSession() {
+        const c = document.createElement('canvas');
+        c.width = 160;
+        c.height = 160;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 160, 160);
+        grad.addColorStop(0, '#0EA5E9');
+        grad.addColorStop(1, '#10B981');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 160, 160);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(80, 62, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(80, 146, 48, Math.PI, 0);
+        ctx.fill();
+
+        const demoPic = c.toDataURL('image/png');
+        state.workspace.authMode = 'demo';
+        state.workspace.googleEmail = 'ingenieria.obras@gmail.com';
+        state.workspace.googleAvatarUrl = demoPic;
+        if (state.workspace.displayName === 'Espacio Local') {
+          state.workspace.displayName = 'Ing. Residente • Obras';
+        }
+        if (!state.workspace.avatarDataUrl) {
+          state.workspace.avatarDataUrl = demoPic;
+        }
+        if (state.workspace.subtitle === 'Personalizar / Drive') {
+          state.workspace.subtitle = 'ingenieria.obras@gmail.com';
+        }
+
+        syncAccountHeaderUI();
+        persistWorkspaceToLocal();
+        showToast('Sesión Google Demo activada. Puedes editar tu nombre o logo cuando quieras.', 'success');
+      }
+
+      function initWorkspaceAndProfiles() {
+        let loaded = null;
+        try {
+          const raw = localStorage.getItem(WORKSPACE_STORAGE_KEY);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (_) {}
+
+        if (loaded) {
+          Object.assign(state.workspace, loaded);
+        }
+        if (!state.workspace.googleClientId) {
+          state.workspace.googleClientId = DEFAULT_GOOGLE_CLIENT_ID;
+        }
+        if (!Array.isArray(state.workspace.profiles) || state.workspace.profiles.length === 0) {
+          state.workspace.profiles = createDefaultProfiles();
+        }
+        const activeProf =
+          state.workspace.profiles.find((p) => p.id === state.workspace.activeProfileId) ||
+          state.workspace.profiles[0];
+        if (activeProf) {
+          state.workspace.activeProfileId = activeProf.id;
+          if (activeProf.theme) state.theme = activeProf.theme;
+          if (activeProf.num) Object.assign(state.num, activeProf.num);
+        }
+        syncAllControlsFromState();
+        syncAccountHeaderUI();
+      }
+
+      // =====================================================================
+      // VINCULACIÓN DE EVENTOS DE INTERFAZ
+      // =====================================================================
+      function bindEvents() {
+        // Panel Lateral Plegable
+        els.btnToggleSidebar.addEventListener('click', () => {
+          state.sidebarCollapsed = !state.sidebarCollapsed;
+          els.controlSidebar.classList.toggle('hidden', state.sidebarCollapsed);
+        });
+
+        // Selector de 4 Temas Visuales
+        document.querySelectorAll('.theme-dot-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.theme = btn.dataset.themeChoice;
+            syncAllControlsFromState();
+          });
+        });
+
+        // Pestañas del Panel Lateral
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach((b) => {
+              b.className = 'tab-btn py-2 px-2 rounded-xl studio-input opacity-80 text-xs font-bold transition';
+            });
+            btn.className =
+              'tab-btn py-2 px-2 rounded-xl bg-emerald-400/20 border border-emerald-400/60 text-emerald-300 text-xs font-extrabold transition';
+            document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+            const panel = document.getElementById(btn.dataset.tab);
+            if (panel) panel.classList.remove('hidden');
+          });
+        });
+
+        // Importar / Demo / Exportar PDF
+        els.btnImportPdf.addEventListener('click', () => els.pdfFileInput.click());
+        els.pdfFileInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          await loadPdfFromBytes(bytes, file.name, false);
+          showToast(`Documento "${file.name}" cargado en HD.`, 'success');
+        });
+
+        els.btnLoadDemo.addEventListener('click', async () => {
+          const demoBytes = await generateMixedDemoPdf();
+          await loadPdfFromBytes(demoBytes, 'Expediente_Demo_Mixto.pdf', true);
+          showToast('Expediente de prueba mixto cargado.', 'info');
+        });
+
+        els.btnExportPdf.addEventListener('click', exportHdPdf);
+
+        // Modal Cuenta, Marca Constructora, Perfiles y Google Drive
+        els.btnOpenWorkspaceModal.addEventListener('click', () => {
+          syncAccountHeaderUI();
+          els.workspaceModal.classList.remove('hidden');
+          els.workspaceModal.classList.add('flex');
+        });
+
+        els.btnCloseWorkspaceModal.addEventListener('click', () => {
+          els.workspaceModal.classList.add('hidden');
+          els.workspaceModal.classList.remove('flex');
+        });
+
+        els.workspaceModal.addEventListener('click', (e) => {
+          if (e.target === els.workspaceModal) {
+            els.workspaceModal.classList.add('hidden');
+            els.workspaceModal.classList.remove('flex');
+          }
+        });
+
+        els.quickProfileSelect.addEventListener('change', async (e) => {
+          const prof = state.workspace.profiles.find((p) => p.id === e.target.value);
+          if (prof) {
+            await applyProfileToWorkspace(prof);
+            showToast(`Perfil "${prof.name}" cargado.`, 'info');
+          }
+        });
+
+        els.btnChangeAvatar.addEventListener('click', () => els.avatarFileInput.click());
+        els.avatarFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const size = 240;
+              const c = document.createElement('canvas');
+              c.width = size;
+              c.height = size;
+              const ctx = c.getContext('2d');
+              const scale = Math.max(size / img.width, size / img.height);
+              const w = img.width * scale;
+              const h = img.height * scale;
+              ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+              state.workspace.avatarDataUrl = c.toDataURL('image/png');
+              syncAccountHeaderUI();
+              persistWorkspaceToLocal();
+              showToast('Logo / foto de perfil actualizado.', 'success');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        els.btnRestoreGoogleAvatar.addEventListener('click', () => {
+          if (state.workspace.googleAvatarUrl) {
+            state.workspace.avatarDataUrl = state.workspace.googleAvatarUrl;
+            syncAccountHeaderUI();
+            persistWorkspaceToLocal();
+            showToast('Foto original de Google restaurada.', 'info');
+          }
+        });
+
+        els.btnSaveWorkspaceIdentity.addEventListener('click', () => {
+          const newName = (els.wsDisplayNameInput.value || '').trim() || 'Espacio Local';
+          const newSub = (els.wsSubtitleInput.value || '').trim() || 'Personalizar / Drive';
+          state.workspace.displayName = newName;
+          state.workspace.subtitle = newSub;
+          syncAccountHeaderUI();
+          persistWorkspaceToLocal();
+          showToast(`Identidad actualizada a "${newName}".`, 'success');
+        });
+
+        els.btnSaveGoogleClientId.addEventListener('click', () => {
+          state.workspace.googleClientId = (els.googleClientIdInput.value || '').trim();
+          persistWorkspaceToLocal();
+          showToast('Google Client ID guardado correctamente.', 'success');
+        });
+
+        if (els.btnCopyCurrentOrigin) {
+          els.btnCopyCurrentOrigin.addEventListener('click', () => {
+            const urlText = window.location.origin || '';
+            const tempInput = document.createElement('textarea');
+            tempInput.value = urlText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+              document.execCommand('copy');
+              showToast(`URL copiada: ${urlText}`, 'success');
+            } catch (_) {
+              showToast('No se pudo copiar automáticamente. Selecciónala manualmente.', 'warn');
+            }
+            tempInput.remove();
+          });
+        }
+
+        els.btnGoogleSignIn.addEventListener('click', initGoogleSignIn);
+        els.btnGoogleDemoLogin.addEventListener('click', activateGoogleDemoSession);
+
+        els.btnGoogleSignOut.addEventListener('click', () => {
+          state.workspace.authMode = 'local';
+          state.workspace.accessToken = null;
+          state.workspace.googleEmail = null;
+          syncAccountHeaderUI();
+          persistWorkspaceToLocal();
+          showToast('Sesión desconectada. Tus perfiles locales siguen disponibles.', 'info');
+        });
+
+        els.btnDriveBackupProfiles.addEventListener('click', syncProfilesToDrive);
+        els.btnDriveRestoreProfiles.addEventListener('click', restoreProfilesFromDrive);
+        els.btnDriveUploadCurrentPdf.addEventListener('click', uploadCurrentHdPdfToDrive);
+
+        els.btnCreateNewProfile.addEventListener('click', () => {
+          const name = (els.newProfileNameInput.value || '').trim();
+          if (!name) {
+            showToast('Escribe un nombre para el nuevo perfil.', 'warn');
+            els.newProfileNameInput.focus();
+            return;
+          }
+          const newProf = {
+            id: `prof_${Date.now()}`,
+            name,
+            ...snapshotCurrentConfig(),
+          };
+          state.workspace.profiles.push(newProf);
+          state.workspace.activeProfileId = newProf.id;
+          els.newProfileNameInput.value = '';
+          syncAccountHeaderUI();
+          persistWorkspaceToLocal();
+          showToast(`Perfil "${name}" creado con tu configuración actual.`, 'success');
+        });
+
+        els.btnSaveActiveProfileChanges.addEventListener('click', () => {
+          const idx = state.workspace.profiles.findIndex(
+            (p) => p.id === state.workspace.activeProfileId
+          );
+          if (idx !== -1) {
+            const currentName = state.workspace.profiles[idx].name;
+            state.workspace.profiles[idx] = {
+              id: state.workspace.activeProfileId,
+              name: currentName,
+              ...snapshotCurrentConfig(),
+            };
+            syncAccountHeaderUI();
+            persistWorkspaceToLocal();
+            showToast(`Cambios guardados en el perfil "${currentName}".`, 'success');
+          }
+        });
+
+        // Controles Tab 1: Foliado
+        els.numEnabled.addEventListener('change', (e) => {
+          state.num.enabled = e.target.checked;
+          updateOverlays();
+        });
+
+        els.btnDirNormal.addEventListener('click', () => {
+          state.num.direction = 'normal';
+          syncDirectionUI();
+          updateOverlays();
+        });
+
+        els.btnDirInverse.addEventListener('click', () => {
+          state.num.direction = 'inverse';
+          syncDirectionUI();
+          updateOverlays();
+        });
+
+        els.numFormatPreset.addEventListener('change', (e) => {
+          state.num.formatPreset = e.target.value;
+          els.customTemplateWrap.classList.toggle('hidden', e.target.value !== 'custom');
+          updateOverlays();
+        });
+
+        els.numCustomTemplate.addEventListener('input', (e) => {
+          state.num.customTemplate = e.target.value;
+          updateOverlays();
+        });
+
+        els.numStart.addEventListener('input', (e) => {
+          state.num.startNumber = Math.max(0, parseInt(e.target.value, 10) || 0);
+          updateOverlays();
+        });
+
+        els.numSkipFirst.addEventListener('change', (e) => {
+          state.num.skipFirst = e.target.checked;
+          updateOverlays();
+        });
+
+        els.numUniformBox.addEventListener('change', (e) => {
+          state.num.uniformBox = e.target.checked;
+          updateOverlays();
+        });
+
+        els.numAutoScaleDigits.addEventListener('change', (e) => {
+          state.num.autoScaleDigits = e.target.checked;
+          updateOverlays();
+        });
+
+        els.numPageRule.addEventListener('change', (e) => {
+          state.num.pageRule = e.target.value;
+          els.numCustomRangeWrap.classList.toggle('hidden', e.target.value !== 'range');
+          updateOverlays();
+        });
+
+        els.numCustomRange.addEventListener('input', (e) => {
+          state.num.customRange = e.target.value;
+          updateOverlays();
+        });
+
+        els.btnA4Portrait.addEventListener('click', () => syncA4MockupOrientation(false));
+        els.btnA4Landscape.addEventListener('click', () => syncA4MockupOrientation(true));
+
+        els.numAnchorGrid.querySelectorAll('.anchor-cell').forEach((cell) => {
+          cell.addEventListener('click', () => {
+            state.num.anchor = cell.dataset.anchor;
+            syncAllControlsFromState();
+            updateOverlays();
+          });
+        });
+
+        els.numOffsetX.addEventListener('input', (e) => {
+          state.num.offsetX = Number(e.target.value);
+          els.numOffsetXVal.textContent = `${state.num.offsetX} pt`;
+          updateOverlays();
+        });
+
+        els.numOffsetY.addEventListener('input', (e) => {
+          state.num.offsetY = Number(e.target.value);
+          els.numOffsetYVal.textContent = `${state.num.offsetY} pt`;
+          updateOverlays();
+        });
+
+        // Hojas en Blanco
+        els.blankInsertMode.addEventListener('change', (e) => {
+          const hideTarget = e.target.value === 'start' || e.target.value === 'end';
+          els.blankTargetPageWrap.classList.toggle('opacity-40', hideTarget);
+          els.blankTargetPageWrap.classList.toggle('pointer-events-none', hideTarget);
+        });
+
+        els.btnAddBlankInsert.addEventListener('click', async () => {
+          const title = (els.blankInsertTitle.value || '').trim() || 'Planilla Original';
+          const count = Math.max(1, Math.min(50, parseInt(els.blankInsertCount.value, 10) || 1));
+          const mode = els.blankInsertMode.value;
+          const targetPage = Math.max(1, parseInt(els.blankInsertTargetPage.value, 10) || 1);
+
+          state.blankInserts.push({
+            id: `blk_${Date.now()}`,
+            title,
+            count,
+            mode,
+            targetPage,
+          });
+          els.blankInsertTitle.value = '';
+          renderBlankSheetsList();
+          await rebuildComposedPdf();
+          await renderCurrentPage();
+          showToast(`Se insertó "${title}" (${count} hoja/s en blanco).`, 'success');
+        });
+
+        // Controles Tab 2: 8 Plantillas Maestras + Tipografía + Escudo
+        const STYLE_PRESETS = {
+          obsidian: { textColor: '#34D399', bgEnabled: true, bgColor: '#090D16', bgOpacity: 0.94, borderColor: '#34D399', borderWidth: 1, borderRadius: 6, fontFamily: 'Montserrat' },
+          alabaster: { textColor: '#0F172A', bgEnabled: true, bgColor: '#FFFFFF', bgOpacity: 0.96, borderColor: '#334155', borderWidth: 1.5, borderRadius: 5, fontFamily: 'Montserrat' },
+          notarial: { textColor: '#991B1B', bgEnabled: true, bgColor: '#FFFBEB', bgOpacity: 0.96, borderColor: '#991B1B', borderWidth: 1.5, borderRadius: 3, fontFamily: 'Lora' },
+          amber: { textColor: '#090D16', bgEnabled: true, bgColor: '#FBBF24', bgOpacity: 0.96, borderColor: '#B45309', borderWidth: 1.5, borderRadius: 8, fontFamily: 'Montserrat' },
+          blueprint: { textColor: '#7DD3FC', bgEnabled: true, bgColor: '#082F49', bgOpacity: 0.94, borderColor: '#38BDF8', borderWidth: 1, borderRadius: 4, fontFamily: 'JetBrains Mono' },
+          emerald: { textColor: '#A7F3D0', bgEnabled: true, bgColor: '#022C22', bgOpacity: 0.94, borderColor: '#10B981', borderWidth: 1, borderRadius: 6, fontFamily: 'Inter' },
+          gold: { textColor: '#FCD34D', bgEnabled: true, bgColor: '#1C1917', bgOpacity: 0.95, borderColor: '#F59E0B', borderWidth: 1.5, borderRadius: 5, fontFamily: 'Lora' },
+          clean: { textColor: '#111827', bgEnabled: false, borderWidth: 0, fontFamily: 'Helvetica' },
+        };
+
+        document.querySelectorAll('.preset-style-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = STYLE_PRESETS[btn.dataset.preset];
+            if (!p) return;
+            Object.assign(state.num, p);
+            syncAllControlsFromState();
+            updateOverlays();
+          });
+        });
+
+        els.numFontFamily.addEventListener('change', (e) => {
+          state.num.fontFamily = e.target.value;
+          updateOverlays();
+        });
+
+        els.numFontWeight.addEventListener('change', (e) => {
+          state.num.fontWeight = Number(e.target.value);
+          state.num.bold = state.num.fontWeight >= 600;
+          syncAllControlsFromState();
+          updateOverlays();
+        });
+
+        els.btnFontBold.addEventListener('click', () => {
+          state.num.bold = !state.num.bold;
+          state.num.fontWeight = state.num.bold ? 700 : 400;
+          syncAllControlsFromState();
+          updateOverlays();
+        });
+
+        els.btnFontItalic.addEventListener('click', () => {
+          state.num.italic = !state.num.italic;
+          syncAllControlsFromState();
+          updateOverlays();
+        });
+
+        els.numTextColor.addEventListener('input', (e) => {
+          state.num.textColor = e.target.value.toUpperCase();
+          els.numTextColorHex.textContent = state.num.textColor;
+          updateOverlays();
+        });
+
+        els.numFontSize.addEventListener('input', (e) => {
+          state.num.fontSize = Number(e.target.value);
+          els.numFontSizeVal.textContent = `${state.num.fontSize} pt`;
+          updateOverlays();
+        });
+
+        els.numLetterSpacing.addEventListener('input', (e) => {
+          state.num.letterSpacing = Number(e.target.value);
+          els.numLetterSpacingVal.textContent = `${state.num.letterSpacing.toFixed(1)} pt`;
+          updateOverlays();
+        });
+
+        els.numBgEnabled.addEventListener('change', (e) => {
+          state.num.bgEnabled = e.target.checked;
+          syncAllControlsFromState();
+          updateOverlays();
+        });
+
+        els.numBgColor.addEventListener('input', (e) => {
+          state.num.bgColor = e.target.value.toUpperCase();
+          els.numBgColorHex.textContent = state.num.bgColor;
+          updateOverlays();
+        });
+
+        els.numBgOpacity.addEventListener('input', (e) => {
+          state.num.bgOpacity = Number(e.target.value) / 100;
+          els.numBgOpacityVal.textContent = `${e.target.value}%`;
+          updateOverlays();
+        });
+
+        els.numBorderColor.addEventListener('input', (e) => {
+          state.num.borderColor = e.target.value.toUpperCase();
+          updateOverlays();
+        });
+
+        els.numBorderWidth.addEventListener('input', (e) => {
+          state.num.borderWidth = Math.max(0, Number(e.target.value) || 0);
+          updateOverlays();
+        });
+
+        els.numBorderRadius.addEventListener('input', (e) => {
+          state.num.borderRadius = Number(e.target.value);
+          els.numBorderRadiusVal.textContent = `${state.num.borderRadius} pt`;
+          updateOverlays();
+        });
+
+        els.numPadX.addEventListener('input', (e) => {
+          state.num.padX = Number(e.target.value);
+          els.numPadXVal.textContent = `${state.num.padX} pt`;
+          updateOverlays();
+        });
+
+        els.numPadY.addEventListener('input', (e) => {
+          state.num.padY = Number(e.target.value);
+          els.numPadYVal.textContent = `${state.num.padY} pt`;
+          updateOverlays();
+        });
+
+        // Controles Tab 3: Firma y Sello
+        els.sigEnabled.addEventListener('change', (e) => {
+          state.sig.enabled = e.target.checked;
+          updateOverlays();
+        });
+
+        els.btnUploadSig.addEventListener('click', () => els.sigFileInput.click());
+        els.sigFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            state.sig.rawDataUrl = ev.target.result;
+            Object.assign(state.sig, await processImageAsset(state.sig.rawDataUrl, state.sig.removeWhite));
+            updateOverlays();
+            showToast('Firma cargada en alta resolución.', 'success');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        els.btnSampleSig.addEventListener('click', async () => {
+          state.sig.rawDataUrl = createSampleSignatureDataUrl();
+          Object.assign(state.sig, await processImageAsset(state.sig.rawDataUrl, state.sig.removeWhite));
+          updateOverlays();
+          showToast('Firma de muestra aplicada.', 'info');
+        });
+
+        els.sigRemoveWhite.addEventListener('change', async (e) => {
+          state.sig.removeWhite = e.target.checked;
+          if (state.sig.rawDataUrl) {
+            Object.assign(state.sig, await processImageAsset(state.sig.rawDataUrl, state.sig.removeWhite));
+            updateOverlays();
+          }
+        });
+
+        els.sigAnchor.addEventListener('change', (e) => {
+          state.sig.anchor = e.target.value;
+          updateOverlays();
+        });
+
+        els.sigPageRule.addEventListener('change', (e) => {
+          state.sig.pageRule = e.target.value;
+          updateOverlays();
+        });
+
+        els.sigWidth.addEventListener('input', (e) => {
+          state.sig.width = Number(e.target.value);
+          els.sigWidthVal.textContent = `${state.sig.width}pt`;
+          updateOverlays();
+        });
+
+        els.sigOpacity.addEventListener('input', (e) => {
+          state.sig.opacity = Number(e.target.value) / 100;
+          els.sigOpacityVal.textContent = `${e.target.value}%`;
+          updateOverlays();
+        });
+
+        els.sigRotation.addEventListener('input', (e) => {
+          state.sig.rotation = Number(e.target.value);
+          els.sigRotationVal.textContent = `${state.sig.rotation}°`;
+          updateOverlays();
+        });
+
+        els.stampEnabled.addEventListener('change', (e) => {
+          state.stamp.enabled = e.target.checked;
+          updateOverlays();
+        });
+
+        els.btnUploadStamp.addEventListener('click', () => els.stampFileInput.click());
+        els.stampFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            state.stamp.rawDataUrl = ev.target.result;
+            Object.assign(state.stamp, await processImageAsset(state.stamp.rawDataUrl, state.stamp.removeWhite));
+            updateOverlays();
+            showToast('Sello institucional cargado en alta resolución.', 'success');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        els.btnSampleStamp.addEventListener('click', async () => {
+          state.stamp.rawDataUrl = createSampleStampDataUrl();
+          Object.assign(state.stamp, await processImageAsset(state.stamp.rawDataUrl, state.stamp.removeWhite));
+          updateOverlays();
+          showToast('Sello de muestra aplicado.', 'info');
+        });
+
+        els.stampRemoveWhite.addEventListener('change', async (e) => {
+          state.stamp.removeWhite = e.target.checked;
+          if (state.stamp.rawDataUrl) {
+            Object.assign(state.stamp, await processImageAsset(state.stamp.rawDataUrl, state.stamp.removeWhite));
+            updateOverlays();
+          }
+        });
+
+        els.stampAnchor.addEventListener('change', (e) => {
+          state.stamp.anchor = e.target.value;
+          updateOverlays();
+        });
+
+        els.stampPageRule.addEventListener('change', (e) => {
+          state.stamp.pageRule = e.target.value;
+          updateOverlays();
+        });
+
+        els.stampWidth.addEventListener('input', (e) => {
+          state.stamp.width = Number(e.target.value);
+          els.stampWidthVal.textContent = `${state.stamp.width}pt`;
+          updateOverlays();
+        });
+
+        els.stampOpacity.addEventListener('input', (e) => {
+          state.stamp.opacity = Number(e.target.value) / 100;
+          els.stampOpacityVal.textContent = `${e.target.value}%`;
+          updateOverlays();
+        });
+
+        els.stampRotation.addEventListener('input', (e) => {
+          state.stamp.rotation = Number(e.target.value);
+          els.stampRotationVal.textContent = `${state.stamp.rotation}°`;
+          updateOverlays();
+        });
+
+        // Navegación del Visor y Cápsula Flotante
+        const goToPage = async (p) => {
+          const target = Math.max(1, Math.min(state.totalPages, p));
+          if (target === state.currentPage) return;
+          state.currentPage = target;
+          await renderCurrentPage();
+        };
+
+        els.btnFirstPage.addEventListener('click', () => goToPage(1));
+        els.btnPrevPage.addEventListener('click', () => goToPage(state.currentPage - 1));
+        els.btnNextPage.addEventListener('click', () => goToPage(state.currentPage + 1));
+        els.btnLastPage.addEventListener('click', () => goToPage(state.totalPages));
+
+        els.btnFloatFirstPage.addEventListener('click', () => goToPage(1));
+        els.btnFloatLastPage.addEventListener('click', () => goToPage(state.totalPages));
+        els.btnFloatScrollTop.addEventListener('click', () => {
+          els.previewScrollArea.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        els.btnFloatScrollBottom.addEventListener('click', () => {
+          els.previewScrollArea.scrollTo({ top: els.previewScrollArea.scrollHeight, behavior: 'smooth' });
+        });
+
+        els.btnRotatePage.addEventListener('click', async () => {
+          const cur = state.userPageRotations[state.currentPage] || 0;
+          state.userPageRotations[state.currentPage] = (cur + 90) % 360;
+          await renderCurrentPage();
+        });
+
+        els.btnAutoAlignOrientation.addEventListener('click', async () => {
+          if (!state.pdfDocProxy) return;
+          let adjusted = 0;
+          for (let p = 1; p <= state.totalPages; p++) {
+            const page = await state.pdfDocProxy.getPage(p);
+            const vp = page.getViewport({ scale: 1 });
+            if (vp.width > vp.height) {
+              state.userPageRotations[p] = ((state.userPageRotations[p] || 0) + 270) % 360;
+              adjusted++;
+            }
+          }
+          await renderCurrentPage();
+          showToast(
+            adjusted > 0
+              ? `Se uniformizaron ${adjusted} hoja(s) apaisadas.`
+              : 'Todas las hojas ya comparten orientación uniforme.',
+            'success'
+          );
+        });
+
+        els.btnZoomIn.addEventListener('click', async () => {
+          state.zoom = Math.min(2.0, +(state.zoom + 0.15).toFixed(2));
+          await renderCurrentPage();
+        });
+
+        els.btnZoomOut.addEventListener('click', async () => {
+          state.zoom = Math.max(0.55, +(state.zoom - 0.15).toFixed(2));
+          await renderCurrentPage();
+        });
+      }
+
+      // =====================================================================
+      // INICIALIZACIÓN
+      // =====================================================================
+      window.addEventListener('load', async () => {
+        initWorkspaceAndProfiles();
+        bindEvents();
+        initDragInteractions();
+
+        const demoBytes = await generateMixedDemoPdf();
+        await loadPdfFromBytes(demoBytes, 'Expediente_Demo_Mixto.pdf', true);
+      });
+    })();
+  </script>
+</body>
+</html>
